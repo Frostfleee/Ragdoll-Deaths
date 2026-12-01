@@ -9,14 +9,8 @@ displayName = "Ragdoll Deaths"
 authors = "Frostfleee"
 logoFile = "assets/ragdolldeaths/icon.png"
 description = '''
-Dead mobs become real physics ragdolls, thrown by the blow that killed them: they tumble down stairs, slump against walls, float in water and burn where lava touched them. Client-side and purely visual.
+Dead mobs become real physics ragdolls, thrown by the blow that killed them: they tumble down stairs, slump against walls, float in water and burn where lava touched them. Client-side and purely visual; on a server it only turns on Ragdoll Stuff's death bodies.
 '''
-
-[[mixins]]
-config = "ragdolldeaths.mixins.json"
-
-[[mixins]]
-config = "ragdolldeaths.ghosts.mixins.json"
 
 [[dependencies.ragdolldeaths]]
 modId = "neoforge"
@@ -30,4 +24,11 @@ modId = "minecraft"
 type = "required"
 versionRange = "${minecraftRange}"
 ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.ragdolldeaths]]
+modId = "frostfleeelib"
+type = "required"
+versionRange = "[${libraryVersion},)"
+ordering = "AFTER"
 side = "CLIENT"

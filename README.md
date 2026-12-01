@@ -17,15 +17,15 @@ A small, client-side visual mod. When a mob dies, its body becomes a real physic
 |---|---|
 | Minecraft | Java Edition **1.21 to 1.21.11** and **26.1 to 26.3** (Forge: every version that has a Forge release) |
 | Loader | **Fabric** 0.18.0+, **Quilt** 0.30.1+, **NeoForge** or **Forge** |
-| Required mod | **Fabric API** on Fabric and Quilt; nothing on NeoForge or Forge |
+| Required mod | **Quilted Fabric API** on Quilt; nothing on Fabric (the parts of Fabric API it uses are inside the jar), NeoForge or Forge |
 | Optional | **Mod Menu** on Fabric and Quilt, for the in-game settings screen |
 | Java | 21 for 1.21.x, 25 for 26.x |
 
 ## Installation
 
-Pick the jar for your loader and game version, for example `Ragdoll Deaths v1.2.1 - NeoForge 26.2-26.3.jar` or `Ragdoll Deaths v1.2.1 - Fabric 1.21.5-1.21.8.jar`, and put it in your `mods` folder. On Fabric and Quilt, add Fabric API too, and Mod Menu if you want the settings screen. NeoForge and Forge have the settings screen built in, under *Mods → Ragdoll Deaths → Config*.
+Pick the jar for your loader and game version, for example `Ragdoll Deaths v1.2.2-beta - NeoForge 26.2-26.3.jar` or `Ragdoll Deaths v1.2.2-beta - Fabric 1.21.5-1.21.8.jar`, and put it in your `mods` folder. On Quilt, add the Quilted Fabric API too; the Fabric jar carries the parts of Fabric API it uses. Add Mod Menu on Fabric or Quilt if you want the settings screen. The ragdolls themselves are in Frostfleee Library Modules, which comes inside the jar: nothing else to install. NeoForge and Forge have the settings screen built in, under *Mods → Ragdoll Deaths → Config*.
 
-The mod is **client-only**. Servers don't need it, and every loader skips it on a dedicated server, so no rendering code ever loads server-side. In multiplayer, each player who installs it sees the ragdolls on their own screen.
+The mod is **client-side**. Servers don't need it: in multiplayer, each player who installs it sees the ragdolls on their own screen. It can be installed on a server too, where it does nothing but turn on [Ragdoll Stuff](../Ragdoll%20Stuff)'s death bodies (Ragdoll Stuff makes dead mobs into bodies only with Ragdoll Deaths installed alongside it); no rendering code ever loads server-side.
 
 ## Physics bodies (1.1.0)
 
@@ -34,7 +34,9 @@ From 1.1.0 a dead mob is a set of rigid parts joined at its joints, simulated on
 - **Thrown by the blow.** Melee hits knock the body back from the part that was struck; Knockback, sprint hits and Punch throw it further. Arrows hit the part they pass through. Creeper and TNT blasts fling bodies away and are blocked by walls. A mace smash drives the body down.
 - **Real contact.** Bodies land on stairs, slabs and fences, slump against walls, pile on each other, slide on ice, bounce on slime, hang in cobwebs and sink into powder snow.
 - **Fall reflexes.** Arms are thrown out in a forward fall and the chin tucks in a backward one, and a body that has landed twitches a little, less and less (Leg Kicks). Apart from that a body is limp from the moment it dies.
-- **Water and lava.** Bodies float and drift; soul sand bubble columns lift them fast and magma ones slowly. Lava burns black exactly the pixels that touched it, on the skin, on a mob's second skin (a horse's markings, a villager's clothes, a sheep's wool) and on armor, horse armor and carpets too; a held item burns black with the hand that held it in the lava. Netherite and anything else that does not burn in lava keeps its look.
+- **Lying bodies react to the world.** An explosion or a wind charge near a body that already lies there throws it, and a piston pushes it along. Arms and legs never pass through each other, and an elytra on the back has a shape of its own, so its wings stop at the ground and walls.
+- **Hold and push bodies (1.2.2).** Look at a body within reach: a thin white outline shows around it, with "LMB - Hold" and "RMB - Push" under the crosshair. Hold the left mouse button to hold it (it hangs in front of you and swings round with you as you walk and turn; let go to drop it), press the right one to shove it. Only you see it move.
+- **Water and lava.** Bodies float and are carried along by currents; soul sand bubble columns lift them fast and magma ones pull them down. Lava burns black exactly the pixels that touched it, on the skin, on a mob's second skin (a horse's markings, a villager's clothes, a sheep's wool) and on armor, horse armor and carpets too; a held item burns black with the hand that held it in the lava. Netherite and anything else that does not burn in lava keeps its look.
 - **Special mobs.** Skeletons always come apart: at once from a hard blow, where they land after a gentle death, and on their own after 1.5 seconds when they never land (in the void, in deep water). A snow golem's pumpkin rolls off, blaze and breeze rods drop free, spiders flip and curl.
 - **Riders.** A rider that dies on a living mount (a skeleton horseman, a spider or chicken jockey, a pillager on a ravager, a player on a horse) is a physics body too: it leaves the seat with its mount's momentum, pushed away from the blow, and tumbles to the ground. A mob seated in a **boat** or a **minecart** gets a body too, and slumps out of the seat with the vehicle's momentum.
 - **Elytra and swallowed blocks.** An elytra stays on the back of the body that wore it and turns with it, and the block a sulfur cube has swallowed turns and falls with the cube.
@@ -191,6 +193,8 @@ Files from 1.2.0 and older may also hold `maxBodies`, `muscleSeconds` and `skele
 | Impact Sounds | On | Thuds, splashes, bone clatter. |
 | Impact Dust | On | Block dust on hard landings, drops on splashes. |
 | Push Dead Bodies | On | Players and living mobs that walk into a body push it along. The body never pushes back, so moving stays vanilla. |
+| Body Interactions | On | Look at a body: hold the left mouse button to hold it, press the right one to push it, scroll to bring a held body closer or further. Only you see it move. |
+| Body Interactions Guide | On | Shows the controls (LMB Hold, RMB Push, scroll Closer and Further) next to the crosshair while you look at a body or hold one. |
 | Death Camera | On | While you are dead, the view follows your body's head and slowly circles it. |
 | Death Camera Distance | 3.5 blocks | How far the death camera stays from your body. |
 | Death Camera Rotation | On | Whether the death camera circles your body or holds its angle. |
@@ -203,7 +207,7 @@ The settings screen has two settings to a row, in this order:
 | Section | Settings |
 |---|---|
 | General | Ragdoll Deaths, Player Ragdolls, Body Lifetime, Animation Speed, Max Distance, Max Bodies, Hide Death Tint, Blood, Stuck Arrows on Bodies, Stuck Arrows on Living Mobs |
-| Physics | Physics Bodies, Physics Quality, Knees and Elbows, Impact Sounds, Impact Dust, Push Dead Bodies, Death Camera, Death Camera Distance, Death Camera Rotation, Player Body Until Respawn |
+| Physics | Physics Bodies, Physics Quality, Knees and Elbows, Impact Sounds, Impact Dust, Push Dead Bodies, Body Interactions, Body Interactions Guide, Death Camera, Death Camera Distance, Death Camera Rotation, Player Body Until Respawn |
 | Motion | Hit Push, Fall Reflexes, Explosion Throw, Bounce, Limb Animation, Leg Kicks |
 | Environment | Water Deaths, Sink in Lava, Fall Impact, Thrown Riders |
 | Always Vanilla Death | the list of entity ids, full width |
@@ -242,10 +246,12 @@ The settings screen is in 25 languages: English, Brazilian and European Portugue
 
 - **A mod's mob looks wrong:** add its id to `excludedEntities`.
 - **"Disabling ragdolls for … after an error" in the log:** that mob's renderer couldn't handle the transform. It now uses the vanilla death for the rest of the session. Please report it with the log.
-- **Nothing happens:** check that Fabric API is installed (Fabric and Quilt), `enabled` is `true`, and the mob isn't farther away than `maxRenderDistance`.
+- **Nothing happens:** check that the Quilted Fabric API is installed (Quilt), `enabled` is `true`, and the mob isn't farther away than `maxRenderDistance`.
 - **Want the vanilla death for one mob:** add its id to *Always Vanilla Death* (`excludedEntities`).
 
 ## Building from source
+
+The ragdolls themselves are in **Frostfleee Library Modules** ([its source](https://github.com/Frostfleee/Frostfleee-Library-Modules)), so build it first: its own `./build-all.sh` puts its jars in `%LOCALAPPDATA%/frostfleeelib-build/library-jars/`, where this build looks for them (each Ragdoll Deaths jar is built against the library jar for the same loader and game versions, and carries it inside). Then:
 
 ```bash
 ./build-all.sh

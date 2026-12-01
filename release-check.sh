@@ -3,13 +3,27 @@
 #
 # It checks that nothing was left out (versions, changelog, translations, mixin lists, a test run for every jar), runs the
 # unit tests, the in-game self-test on every loader and game version, and the oldest version of every shared jar, and only
-# then builds the release jars and checks each of them. Everything that failed is listed at the end and in
-# release-check-report.txt. It never retries a failed test: find the cause, fix it and run this again.
+# then builds the release jars and checks each of them, its JOML calls included (joml-check.py). Everything that failed
+# is listed at the end and in release-check-report.txt. It never retries a failed test: find the cause, fix it and run
+# this again.
 #
 # Usage: ./release-check.sh          everything (over an hour)
 #        ./release-check.sh --quick  only the checks without the game, and the unit tests (a minute or two)
 set -uo pipefail
 cd "$(dirname "$0")"
+# Python as a plain program. The Microsoft Store's "python" (Python Install Manager) runs it inside an app package,
+# which sees a copy of AppData\Local of its own: the build folders there (library and release jars) look empty to it.
+python() {
+	local exe
+	for exe in "$(cygpath -u "${LOCALAPPDATA:-}")"/Python/bin/python.exe "$(cygpath -u "${LOCALAPPDATA:-}")"/Python/pythoncore-*/python.exe \
+		"/c/Program Files"/Python3*/python.exe; do
+		if [ -x "$exe" ]; then
+			"$exe" "$@"
+			return
+		fi
+	done
+	command python "$@"
+}
 
 quick=${1:-}
 report=release-check-report.txt
@@ -22,11 +36,16 @@ say() { echo "$*" | tee -a "$report"; }
 step() { say; say "=== $*"; }
 fail() { failed+=("$1"); say "FAILED: $1"; }
 
+# The builds compile against Frostfleee Library Modules: the unit tests use its Fabric jar for 26.2-26.3 (build the library first).
+LIBRARY_VERSION=$(grep '^library_version=' gradle.properties | cut -d= -f2)
+TEST_LIBRARY="$(cygpath -u "$LOCALAPPDATA")/frostfleeelib-build/library-jars/Fabric/$LIBRARY_VERSION/Frostfleee Library Modules v$LIBRARY_VERSION - Fabric 26.2-26.3.jar"
+
 unit_tests() {
 	./gradlew --stop > /dev/null 2>&1
+	[ -f "$TEST_LIBRARY" ] || { echo "Missing the library jar: $TEST_LIBRARY" > "$work/unit.log"; return 1; }
 	for attempt in 1 2 3 4; do
 		rm -rf build/classes build/resources build/test-results build/generated 2> /dev/null
-		./gradlew test --console=plain > "$work/unit.log" 2>&1
+		./gradlew test --console=plain "-Plibrary_jar=$TEST_LIBRARY" > "$work/unit.log" 2>&1
 		local rc=$?
 		# OneDrive locking files under build/ says nothing about the tests: only that is tried again.
 		grep -aqE "stale outputs|Unable to delete|Cannot snapshot|unreadable" "$work/unit.log" || return $rc
@@ -64,10 +83,13 @@ if [ "$quick" != "--quick" ]; then
 		step "Release jars"
 		./gradlew --stop > /dev/null 2>&1
 		rm -rf build/classes build/resources build/test-results build/generated 2> /dev/null
-		builds="$(cygpath -u "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '\r')")/Ragdoll Deaths/Builds"
+		builds="$(cygpath -u "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '[:cntrl:]')")/Ragdoll Deaths/Builds"
 		if ./build-all.sh "$builds" > "$work/build.log" 2>&1; then
 			python -I release-check.py jars "$builds" "$started" 2>&1 | tee -a "$report"
 			[ "${PIPESTATUS[0]}" = 0 ] || fail "the release jars (above)"
+			# A jar for several game versions is built on the newest: its JOML calls must exist on the oldest too.
+			python -I joml-check.py "$(cygpath -w "$builds")" "$(grep '^mod_version=' gradle.properties | cut -d= -f2)" 2>&1 | tee -a "$report"
+			[ "${PIPESTATUS[0]}" = 0 ] || fail "the JOML calls of the release jars (above)"
 		else
 			tail -30 "$work/build.log" | cut -c1-240 | tee -a "$report"
 			fail "building the release jars"

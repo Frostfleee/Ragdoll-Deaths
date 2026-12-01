@@ -14,8 +14,17 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
-OUT=${1:-"$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '\r')/Ragdoll Deaths/Builds"}
+OUT=${1:-"$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '[:cntrl:]')/Ragdoll Deaths/Builds"}
 mkdir -p "$OUT"
+# Frostfleee Library Modules: each jar is built against the library jar for the same loader and game versions, and
+# carries it inside. Build the library first (its own build-all.sh).
+LIBRARY_VERSION=$(grep '^library_version=' gradle.properties | cut -d= -f2)
+LIBRARY="$(cygpath -u "$LOCALAPPDATA")/frostfleeelib-build/library-jars"
+libjar() { # libjar <Loader name> <version label>
+	local jar="$LIBRARY/$1/$LIBRARY_VERSION/Frostfleee Library Modules v$LIBRARY_VERSION - $1 $2.jar"
+	[ -f "$jar" ] || { echo "Missing the library jar: $jar (build Frostfleee Library Modules first)" >&2; exit 1; }
+	echo "$jar"
+}
 # The NeoForge and Forge builds write outside OneDrive (see their build.gradle).
 EXTERNAL="$(cygpath -u "$LOCALAPPDATA")/ragdolldeaths-build"
 
@@ -43,19 +52,19 @@ ship() { # ship <built jar> <loader name> <version label>
 fabric_like() { # fabric_like <fabric|quilt> <Loader name> <label> <mc> <compat> <fabric api> <mod menu> <range>
 	rm -rf build/libs
 	gradle build "-Ploader=$1" "-Pminecraft_version=$4" "-Pcompat=$5" "-Pfabric_api_version=$6" "-Pmodmenu_version=$7" \
-		"-Pminecraft_range=$8" "-Pminecraft_range_name=$3"
+		"-Pminecraft_range=$8" "-Pminecraft_range_name=$3" "-Plibrary_jar=$(libjar "$2" "$3")" "-Plibrary_compile_jar=$(libjar Fabric "$3")"
 	ship build/libs/*.jar "$2" "$3"
 }
 
 neoforge() { # neoforge <label> <mc> <compat> <neoforge> <range>
 	rm -rf "$EXTERNAL/neoforge/libs"
-	gradle -p neoforge build "-Pminecraft_version=$2" "-Pcompat=$3" "-Pneo_version=$4" "-Pminecraft_range=$5"
+	gradle -p neoforge build "-Pminecraft_version=$2" "-Pcompat=$3" "-Pneo_version=$4" "-Pminecraft_range=$5" "-Plibrary_jar=$(libjar NeoForge "$1")"
 	ship "$EXTERNAL"/neoforge/libs/*.jar NeoForge "$1"
 }
 
 forge() { # forge <label> <compat> <forge> <mc range> <forge range>
 	rm -rf "$EXTERNAL/forge/libs"
-	gradle -p forge build "-Pcompat=$2" "-Pforge_version=$3" "-Pminecraft_range=$4" "-Pforge_range=$5"
+	gradle -p forge build "-Pcompat=$2" "-Pforge_version=$3" "-Pminecraft_range=$4" "-Pforge_range=$5" "-Plibrary_jar=$(libjar Forge "$1")"
 	ship "$EXTERNAL"/forge/libs/*.jar Forge "$1"
 }
 
@@ -64,19 +73,19 @@ forge() { # forge <label> <compat> <forge> <mc range> <forge range>
 legacy_fabric_like() { # legacy_fabric_like <fabric|quilt> <Loader name> <label> <mc> <compat> <fabric api> <mod menu> <range>
 	rm -rf "$EXTERNAL/legacy-$1-$5/libs"
 	gradle -p legacy remapJar "-Ploader=$1" "-Pminecraft_version=$4" "-Pcompat=$5" "-Pfabric_api_version=$6" "-Pmodmenu_version=$7" \
-		"-Pminecraft_range=$8" "-Pminecraft_range_name=$3"
+		"-Pminecraft_range=$8" "-Pminecraft_range_name=$3" "-Plibrary_jar=$(libjar "$2" "$3")" "-Plibrary_compile_jar=$(libjar Fabric "$3")"
 	ship "$EXTERNAL"/legacy-$1-$5/libs/*.jar "$2" "$3"
 }
 
 legacy_neoforge() { # legacy_neoforge <label> <mc> <compat> <neoforge> <range>
 	rm -rf "$EXTERNAL/neoforge/libs"
-	gradle -p neoforge jar "-Pminecraft_version=$2" "-Pcompat=$3" "-Pneo_version=$4" "-Pminecraft_range=$5" -Pjava_version=21
+	gradle -p neoforge jar "-Pminecraft_version=$2" "-Pcompat=$3" "-Pneo_version=$4" "-Pminecraft_range=$5" -Pjava_version=21 "-Plibrary_jar=$(libjar NeoForge "$1")"
 	ship "$EXTERNAL"/neoforge/libs/*.jar NeoForge "$1"
 }
 
 legacy_forge() { # legacy_forge <label> <compat> <forge> <mc range> <forge range> [-Pforge_bus=6] [-Pbundle_mixinextras]
 	rm -rf "$EXTERNAL/forge/libs"
-	gradle -p forge jar "-Pcompat=$2" "-Pforge_version=$3" "-Pminecraft_range=$4" "-Pforge_range=$5" -Pjava_version=21 "${@:6}"
+	gradle -p forge jar "-Pcompat=$2" "-Pforge_version=$3" "-Pminecraft_range=$4" "-Pforge_range=$5" -Pjava_version=21 "-Plibrary_jar=$(libjar Forge "$1")" "${@:6}"
 	ship "$EXTERNAL"/forge/libs/*.jar Forge "$1"
 }
 

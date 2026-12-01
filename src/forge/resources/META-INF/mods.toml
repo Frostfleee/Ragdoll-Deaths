@@ -1,7 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "${forgeRange}"
 license = "MIT"
-clientSideOnly = true
 
 [[mods]]
 modId = "ragdolldeaths"
@@ -11,7 +10,7 @@ authors = "Frostfleee"
 logoFile = "assets/ragdolldeaths/icon.png"
 displayTest = "IGNORE_ALL_VERSION"
 description = '''
-Dead mobs become real physics ragdolls, thrown by the blow that killed them: they tumble down stairs, slump against walls, float in water and burn where lava touched them. Client-side and purely visual.
+Dead mobs become real physics ragdolls, thrown by the blow that killed them: they tumble down stairs, slump against walls, float in water and burn where lava touched them. Client-side and purely visual; on a server it only turns on Ragdoll Stuff's death bodies.
 '''
 
 [[dependencies.ragdolldeaths]]
@@ -26,4 +25,11 @@ modId = "minecraft"
 mandatory = true
 versionRange = "${minecraftRange}"
 ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.ragdolldeaths]]
+modId = "frostfleeelib"
+mandatory = true
+versionRange = "[${libraryVersion},)"
+ordering = "AFTER"
 side = "CLIENT"

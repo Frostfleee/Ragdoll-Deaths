@@ -15,7 +15,16 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+# What this project is: the same script runs the gate for Ragdoll Deaths, Ragdoll Stuff and Frostfleee Library Modules.
+NAME = "Ragdoll Deaths"
 PACKAGE = "com/frostfleee/ragdolldeaths"
+MOD_ID = "ragdolldeaths"
+# The mixin list (in src/main/resources), or None for a project without mixins of its own.
+MIXINS = None
+# The settings screen and the class holding the settings it shows, or None.
+SETTINGS = ('src/main/java/com/frostfleee/ragdolldeaths/client/config/RagdollConfigScreen.java', '../Frostfleee Library Modules/src/main/java/com/frostfleee/lib/core/RagdollConfig.java')
+# Whether every jar carries the library inside it.
+NESTS_LIBRARY = True
 LOADERS = {"fabric": "Fabric", "quilt": "Quilt", "neoforge": "NeoForge", "forge": "Forge"}
 BANDS = ["mc1_21_0", "mc1_21_2", "mc1_21_5", "mc1_21_9", "mc1_21_11", "mc26_1", "mc26_2"]
 # 1.21 and 1.21.1 swap these entries of the mixin list while building (see the processResources filters).
@@ -69,7 +78,7 @@ def test_groups():
 
 
 def mixins():
-    return json.loads(read("src/main/resources/ragdolldeaths.mixins.json"))["client"]
+    return json.loads(read("src/main/resources/" + MIXINS))["client"] if MIXINS else []
 
 
 def mixins_for(band):
@@ -89,14 +98,15 @@ def static():
             problem(f"{name} does not say version {v}")
     if f"## {v}\n" not in read("CHANGELOG.md"):
         problem(f"CHANGELOG.md has no section for {v}")
-    if f"Ragdoll Deaths v{v}" not in read("README.md"):
+    if f"{NAME} v{v}" not in read("README.md"):
         problem(f"README.md does not name the {v} jars")
     for name in ("README.md",):
-        for old in set(re.findall(r"Ragdoll Deaths v(\d+\.\d+\.\d+)", read(name))) - {v}:
+        # A pre-release such as 1.2.2-beta is one version: its suffix is part of it.
+        for old in set(re.findall(re.escape(NAME) + r" v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)", read(name))) - {v}:
             problem(f"{name} still names version {old}")
     modrinth = ROOT / "MODRINTH.md"
     if modrinth.exists():
-        for old in set(re.findall(r"Ragdoll Deaths (\d+\.\d+\.\d+)", read("MODRINTH.md"))) - {v}:
+        for old in set(re.findall(re.escape(NAME) + r" (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)", read("MODRINTH.md"))) - {v}:
             problem(f"MODRINTH.md still names version {old}")
     if f"New in {v}" not in read("TESTING.md"):
         problem(f"TESTING.md has no section for what is new in {v}")
@@ -115,7 +125,7 @@ def static():
 
     # Every mixin in the list exists for every game version, and none is forgotten in the list.
     main = ROOT / "src/main/java" / PACKAGE / "mixin"
-    for band in BANDS:
+    for band in BANDS if MIXINS else []:
         own = ROOT / "src" / band / "java" / PACKAGE / "mixin"
         listed = mixins_for(band)
         for name in listed:
@@ -126,7 +136,7 @@ def static():
                 problem(f"{band}: {file.stem} is not in the mixin list")
 
     # Every setting has its name and tooltip, in every language.
-    lang = ROOT / "src/main/resources/assets/ragdolldeaths/lang"
+    lang = ROOT / "src/main/resources/assets" / MOD_ID / "lang"
     tables = {}
     for file in lang.glob("*.json"):
         try:
@@ -139,14 +149,15 @@ def static():
             problem(f"{name}.json lacks {key}")
         for key in sorted(set(table) - set(english)):
             problem(f"{name}.json has {key}, which en_us.json does not")
-    screen = read(f"src/main/java/{PACKAGE}/client/config/RagdollConfigScreen.java")
-    fields = read(f"src/main/java/{PACKAGE}/core/RagdollConfig.java")
-    for setting in set(re.findall(r'(?:toggle|slider|percent)\("(\w+)"', screen)):
-        for key in (f"ragdolldeaths.config.{setting}", f"ragdolldeaths.config.{setting}.tooltip"):
-            if key not in english:
-                problem(f"en_us.json lacks {key}")
-        if not re.search(rf"\b{setting}\s*=", fields):
-            problem(f"the settings screen shows {setting}, which RagdollConfig does not have")
+    if SETTINGS:
+        screen = read(SETTINGS[0])
+        fields = read(SETTINGS[1])
+        for setting in set(re.findall(r'(?:toggle|slider|percent)\("(\w+)"', screen)):
+            for key in (f"{MOD_ID}.config.{setting}", f"{MOD_ID}.config.{setting}.tooltip"):
+                if key not in english:
+                    problem(f"en_us.json lacks {key}")
+            if not re.search(rf"\b{setting}\s*=", fields):
+                problem(f"the settings screen shows {setting}, which the settings class does not have")
 
 
 def results(all_file, edge_file):
@@ -170,7 +181,7 @@ def jars(folder, started):
     folder = Path(folder)
     for loader, label in sorted(build_groups()):
         name = LOADERS[loader]
-        path = folder / name / v / f"Ragdoll Deaths v{v} - {name} {label}.jar"
+        path = folder / name / v / f"{NAME} v{v} - {name} {label}.jar"
         if not path.exists():
             problem(f"missing jar: {path.name}")
             continue
@@ -185,6 +196,16 @@ def jars(folder, started):
             meta = [n for n in ("fabric.mod.json", "quilt.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml") if n in names]
             if not meta or not any(v.encode() in jar.read(n) for n in meta):
                 problem(f"{path.name} does not say version {v} in its mod information")
+            if NESTS_LIBRARY:
+                nested = "META-INF/jars/frostfleee-library-modules.jar" if loader in ("fabric", "quilt") else "META-INF/jarjar/frostfleee-library-modules.jar"
+                if nested not in names:
+                    problem(f"{path.name} does not carry the library ({nested})")
+                elif loader not in ("fabric", "quilt") and "META-INF/jarjar/metadata.json" not in names:
+                    problem(f"{path.name} carries the library without META-INF/jarjar/metadata.json")
+                elif loader in ("fabric", "quilt"):
+                    listed = jar.read("fabric.mod.json" if loader == "fabric" else "quilt.mod.json").decode("utf-8")
+                    if "frostfleee-library-modules.jar" not in listed:
+                        problem(f"{path.name} carries the library but its mod information does not list it")
     for name in LOADERS.values():
         expected = sum(1 for loader, _ in build_groups() if LOADERS[loader] == name)
         found = len(list((folder / name / v).glob("*.jar")))

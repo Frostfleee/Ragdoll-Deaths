@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.2-beta
+
+### New
+- **Lying bodies react to the world.** An explosion or a wind charge near a body that already lies there throws it, the way it knocks back living things; a piston pushes it along with the block it moves; and currents carry bodies twice as fast as before. A magma bubble column now pulls a body down as it should (it held it up a little), and a soul sand one carries it up faster, so a body standing in a one-block shaft no longer stays stuck against the walls.
+- **Limbs no longer pass through each other.** Parts that the model draws inside each other (legs meeting at the hips) used to pass through each other for good; now they collide too, never going further inside each other than the model draws them, so a leg never sinks into or goes through the other leg or an arm.
+- **Elytras have a shape of their own.** The wings on a body's back are a part of the body: they stop at the ground and at walls, and the body's own arms and legs stop at them.
+- **Body interactions: hold and push bodies.** Look at a body within your reach for mobs (as far as your entity interaction range goes, so a longer reach from an attribute, a weapon or another mod reaches further too): a thin white outline shows around it. Hold the left mouse button to hold it (it hangs in front of you and swings round with you as you walk and turn; let go to drop it). While you hold it, the scroll wheel brings it closer or sends it further, from one block up to your reach, instead of changing your hotbar slot, and it stays outlined wherever you look, in first or third person. Press the right mouse button to shove a body, held or not (a held body is let go); your arm swings, and other players see the swing. Only you see the body move. New setting **Body Interactions** (Physics, on by default).
+- **Body Interactions Guide.** While you look at a body or hold one, the controls show next to the crosshair as small key caps: LMB Hold, RMB Push, and while holding, SCRL ↑ Closer and SCRL ↓ Further. New setting **Body Interactions Guide** (Physics, on by default) hides them.
+
+### Changed
+- **The ragdolls now live in a library, Frostfleee Library Modules,** which comes inside the Ragdoll Deaths jar: you still install one file, and there is no separate library to download. Mod Menu lists it under Ragdoll Deaths. Ragdoll Deaths turns the library's death bodies on and keeps its settings screen and its settings file (`config/ragdolldeaths.json`, unchanged). The same library runs the new mod Ragdoll Stuff, so both share one physics engine.
+- **No Fabric API to install on Fabric.** The Fabric jar now carries the parts of Fabric API it uses (Mod Menu lists them under the mod). If you have Fabric API anyway, the newer copy of each part is used. Quilt still needs the Quilted Fabric API.
+- **Ragdoll Deaths can now be installed on a server too.** It does nothing there, except turn on Ragdoll Stuff's death bodies: Ragdoll Stuff makes dead mobs and players into bodies only with Ragdoll Deaths installed alongside it on the server (in single player, in your game).
+- **With Ragdoll Stuff on the server,** a body the server runs is drawn where the server says, the same for every player, instead of this client simulating its own: there is never a second body for one death.
+
+### Fixed
+- **Minecraft 26.2 crashed when a body was drawn** (since 1.2.0; 26.3 was fine). The 26.2-26.3 jar is built on 26.3 and used a JOML call that 26.2's older JOML does not have. Every release jar is now checked against the oldest game version it is for.
+- **Players' and mannequins' bodies weighed almost nothing.** Their weight was taken from the tiny box the game gives a dying player (a fifth of a block), so it came out about a hundredth of a zombie's, and a gentle bump could throw it far. It is now taken from their size standing, like every other mob's.
+- **A light body under a heavy one could be flung about.** A dead wolf's leg caught under a dead horse could be torn far from its body, and the body thrashed for a moment or was shot through the floor (rare). A joint pulled that far apart is now put back together at once.
+- **A limb could keep circling at the end of its reach.** A limb that came to rest against the end of a joint's range that is wider one way than the other (a four-legged mob's legs, a head) could slide round that end for ever instead of lying still, and its body never came to rest. It now stops there.
+- **A body could be flung when someone teleported next to it.** A player or mob that teleported (a command, an ender pearl, a chorus fruit) counted as walking the whole way in one tick, and a body on that line or where it landed was thrown at tens of blocks a second. Only real walking pushes a body now.
+- **A body could jump back to where its mob died.** When the server was slow to remove a dead mob (a busy server, a lot of deaths at once), its body was let go after two seconds and the still-dying mob was given a new body where it died, which fell over again. A body now lasts until its mob is removed.
+- **A creeper that died against a wall or on a ledge could keep moving for ever** (GitHub issue 4). A body that stayed standing or leaned on a wall, its head resting at the end of its turn, kept whirling its head round and slowly walked the whole body along. A head (or any part) resting at the end of a joint's reach that is wider one way than the other is now held there, and the body lies still within a few seconds.
+- **A mob could die with no body when the game was busy.** A body was made only once your game had started the mob's death animation, and a game slow to start it (seen on 1.21.1) let some mobs die the vanilla way. A body is now made the first time the mob is drawn after it died.
+- **With shaders, bodies started in the wrong place and flew off** (Iris and Oculus, with most shader packs). A shader pack draws every mob a second time, seen from the sun, for its shadows; a body built from that drawing started metres away, often behind you and up in the air, and was flung. Bodies are now built only from the normal drawing, and their shadows fall where they lie.
+
 ## 1.2.1
 
 ### New

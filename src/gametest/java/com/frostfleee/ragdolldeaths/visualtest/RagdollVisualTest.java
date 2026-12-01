@@ -48,7 +48,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 			// Bodies vanish after five seconds by default; here they stay so each scene can be checked once it has come
 			// to rest. RAGDOLL_KNEES=1 turns on the knees-and-elbows beta, which is off by default.
 			context.runOnClient(client -> {
-				com.frostfleee.ragdolldeaths.core.RagdollConfig config = com.frostfleee.ragdolldeaths.client.ConfigStore.get().copy();
+				com.frostfleee.lib.core.RagdollConfig config = com.frostfleee.lib.client.ConfigStore.get().copy();
 				config.bodyLifetimeTicks = 600;
 				config.kneesAndElbows = System.getenv("RAGDOLL_KNEES") != null;
 				// RAGDOLL_LIMP=1 switches the fall reflexes and leg kicks off, for a body that is limp from the start.
@@ -56,7 +56,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 					config.reflexes = false;
 					config.legKicks = false;
 				}
-				com.frostfleee.ragdolldeaths.client.ConfigStore.save(config);
+				com.frostfleee.lib.client.ConfigStore.save(config);
 			});
 			// Hides the HUD, so nothing covers the bodies.
 			FrameCapture.hideHud(context);
@@ -93,7 +93,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 			if (runs.test("settings")) {
 				// The settings screen as a player opens it, to check the options are there and read well.
 				var settings = context.computeOnClient(client -> new com.frostfleee.ragdolldeaths.client.config.RagdollConfigScreen(null));
-				context.runOnClient(client -> com.frostfleee.ragdolldeaths.client.Compat.setScreen(settings));
+				context.runOnClient(client -> com.frostfleee.lib.client.Compat.setScreen(settings));
 				context.waitTicks(5);
 				// One shot per page of the list, so every option is in some shot.
 				for (int page = 0; page < 5; page++) {
@@ -108,7 +108,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 					context.waitTicks(2);
 					context.takeScreenshot(TestScreenshotOptions.of("settings-0" + page).withSize(WIDTH, HEIGHT));
 				}
-				context.runOnClient(client -> com.frostfleee.ragdolldeaths.client.Compat.setScreen(null));
+				context.runOnClient(client -> com.frostfleee.lib.client.Compat.setScreen(null));
 				context.waitTicks(5);
 			}
 			if (runs.test("limbs")) {
@@ -228,19 +228,19 @@ public class RagdollVisualTest implements FabricClientGameTest {
 	}
 
 	private static void dump(net.minecraft.client.model.geom.ModelPart part, String name, int depth, StringBuilder out) {
-		var access = (com.frostfleee.ragdolldeaths.mixin.ModelPartAccessor) (Object) part;
+		var access = (com.frostfleee.lib.mixin.ModelPartAccessor) (Object) part;
 		var pose = part.getInitialPose();
 		StringBuilder cubes = new StringBuilder();
-		for (var cube : access.ragdolldeaths$cubes()) {
+		for (var cube : access.frostfleeelib$cubes()) {
 			cubes.append(String.format(java.util.Locale.ROOT, " [%.0fx%.0fx%.0f]", cube.maxX - cube.minX, cube.maxY - cube.minY, cube.maxZ - cube.minZ));
 		}
 		if (depth > 1) {
-			var role = com.frostfleee.ragdolldeaths.core.JointNames.roleOf(com.frostfleee.ragdolldeaths.core.JointNames.tokens(name));
+			var role = com.frostfleee.lib.core.JointNames.roleOf(com.frostfleee.lib.core.JointNames.tokens(name));
 			out.append("  ".repeat(depth - 1)).append(name).append(" role=").append(role)
 					.append(String.format(java.util.Locale.ROOT, " at (%.1f, %.1f, %.1f) rot (%.2f, %.2f, %.2f)", pose.x(), pose.y(), pose.z(), pose.xRot(), pose.yRot(), pose.zRot()))
 					.append(cubes).append('\n');
 		}
-		access.ragdolldeaths$children().forEach((child, childPart) -> dump(childPart, child, depth + 1, out));
+		access.frostfleeelib$children().forEach((child, childPart) -> dump(childPart, child, depth + 1, out));
 	}
 
 	/**
@@ -284,7 +284,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 	 * fails the test for a part inside a block.
 	 */
 	private static void report(ClientGameTestContext context, String scene) {
-		java.util.List<String> lines = context.computeOnClient(client -> com.frostfleee.ragdolldeaths.client.RagdollTracker.INSTANCE.physicsReport());
+		java.util.List<String> lines = context.computeOnClient(client -> com.frostfleee.lib.client.RagdollTracker.INSTANCE.physicsReport());
 		for (String line : lines) {
 			LOGGER.info("[physics check] {}: {}", scene, line);
 			if (!line.contains("inside=0")) {
@@ -710,7 +710,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 	 * bends and photographed from the side, from the feet and from above.
 	 */
 	private static void knees(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server, int x, int y, int z) {
-		context.runOnClient(client -> com.frostfleee.ragdolldeaths.client.ConfigStore.get().kneesAndElbows = true);
+		context.runOnClient(client -> com.frostfleee.lib.client.ConfigStore.get().kneesAndElbows = true);
 		look(world, server, x + 6.0, y + 2.0, z + 9.0, x + 6.0, y + 0.3, z);
 		// {name, facing, where the blow comes from}: facing the attacker the mob falls on its back, turned away on its face.
 		String[][] mobs = {{"husk", "-90", "{NoAI:1b,Tags:[\"bent\"],Rotation:[-90f,0f]}"}, {"husk", "90", "{NoAI:1b,Tags:[\"bent\"],Rotation:[90f,0f]}"},
@@ -724,7 +724,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 		context.waitTicks(60);
 		java.util.regex.Pattern at = java.util.regex.Pattern.compile("minecraft:husk .* at \\((-?[0-9.]+) (-?[0-9.]+) (-?[0-9.]+)\\)");
 		java.util.List<double[]> bodies = new java.util.ArrayList<>();
-		for (String line : context.computeOnClient(client -> com.frostfleee.ragdolldeaths.client.RagdollTracker.INSTANCE.physicsReport())) {
+		for (String line : context.computeOnClient(client -> com.frostfleee.lib.client.RagdollTracker.INSTANCE.physicsReport())) {
 			java.util.regex.Matcher m = at.matcher(line);
 			if (m.find() && Math.abs(Double.parseDouble(m.group(1)) - x - 6.0) < 12.0 && Math.abs(Double.parseDouble(m.group(3)) - z) < 8.0) {
 				bodies.add(new double[] {Double.parseDouble(m.group(1)), Double.parseDouble(m.group(2)), Double.parseDouble(m.group(3))});
@@ -734,7 +734,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 		for (int n = 0; n < bodies.size(); n++) {
 			double[] b = bodies.get(n);
 			for (int bend : bends) {
-				context.runOnClient(client -> com.frostfleee.ragdolldeaths.core.LimbBend.testDegrees = bend);
+				context.runOnClient(client -> com.frostfleee.lib.core.LimbBend.testDegrees = bend);
 				look(world, server, b[0] + 0.3, b[1] - 1.2, b[2] + 1.7, b[0] + 0.3, b[1] - 1.52, b[2]);
 				context.waitTicks(2);
 				shots(context, "knees-" + n + "-" + bend + "-side", 1, 1);
@@ -746,14 +746,14 @@ public class RagdollVisualTest implements FabricClientGameTest {
 				shots(context, "knees-" + n + "-" + bend + "-back", 1, 1);
 			}
 		}
-		context.runOnClient(client -> com.frostfleee.ragdolldeaths.core.LimbBend.testDegrees = Double.NaN);
+		context.runOnClient(client -> com.frostfleee.lib.core.LimbBend.testDegrees = Double.NaN);
 		finish(context, "knees", 10);
-		context.runOnClient(client -> com.frostfleee.ragdolldeaths.client.ConfigStore.get().kneesAndElbows = System.getenv("RAGDOLL_KNEES") != null);
+		context.runOnClient(client -> com.frostfleee.lib.client.ConfigStore.get().kneesAndElbows = System.getenv("RAGDOLL_KNEES") != null);
 	}
 
 	/** Five arrows in each of three mobs, with the same three alive beside them. */
 	private static void arrows(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server, int x, int y, int z) {
-		context.runOnClient(client -> com.frostfleee.ragdolldeaths.client.ConfigStore.get().stuckArrowsOnLiving = true);
+		context.runOnClient(client -> com.frostfleee.lib.client.ConfigStore.get().stuckArrowsOnLiving = true);
 		look(world, server, x + 4.0, y + 2.2, z - 5.5, x + 4.0, y + 0.6, z + 1.0);
 		String[] mobs = {"zombie", "cow", "horse"};
 		for (int i = 0; i < mobs.length; i++) {
@@ -773,7 +773,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 		server.runCommand("kill @e[tag=shot]");
 		shots(context, "arrows", 10, 4);
 		finish(context, "arrows", 10);
-		context.runOnClient(client -> com.frostfleee.ragdolldeaths.client.ConfigStore.get().stuckArrowsOnLiving = false);
+		context.runOnClient(client -> com.frostfleee.lib.client.ConfigStore.get().stuckArrowsOnLiving = false);
 	}
 
 	/** Mobs with a second skin, knocked across a strip of lava onto the stone beyond: it must burn where lava touched it. */
@@ -1075,26 +1075,26 @@ public class RagdollVisualTest implements FabricClientGameTest {
 			server.runCommand(String.format("summon shulker %d %d %d {NoAI:1b,Tags:[\"cast\"],Color:14b}", x + 3, y + 2, z));
 			server.runCommand(String.format("summon interaction %d.5 %d %d.5 {width:0f,height:0f,Tags:[\"hit\"]}", x - 5, y + 2, z));
 			context.runOnClient(client -> {
-				com.frostfleee.ragdolldeaths.core.RagdollConfig config = com.frostfleee.ragdolldeaths.client.ConfigStore.get().copy();
+				com.frostfleee.lib.core.RagdollConfig config = com.frostfleee.lib.client.ConfigStore.get().copy();
 				config.bodyLifetimeTicks = 100;
-				com.frostfleee.ragdolldeaths.client.ConfigStore.save(config);
+				com.frostfleee.lib.client.ConfigStore.save(config);
 			});
 			context.waitTicks(10);
 			film(context, server, "shulker", 125, "execute as @e[tag=cast] at @s run damage @s 1000 minecraft:mob_attack by @e[tag=hit,limit=1]");
 			context.runOnClient(client -> {
-				com.frostfleee.ragdolldeaths.core.RagdollConfig config = com.frostfleee.ragdolldeaths.client.ConfigStore.get().copy();
+				com.frostfleee.lib.core.RagdollConfig config = com.frostfleee.lib.client.ConfigStore.get().copy();
 				config.bodyLifetimeTicks = 600;
-				com.frostfleee.ragdolldeaths.client.ConfigStore.save(config);
+				com.frostfleee.lib.client.ConfigStore.save(config);
 			});
 		}
 		if (runs.test("death-camera")) {
 			// You die: hit from the front by something unseen, and the death camera follows your body.
 			stage(context, world, server, x, y, z, x + 0.5, y + 1.62, z + 0.5, x + 0.5, y + 1.62, z - 5.0);
 			context.runOnClient(client -> {
-				com.frostfleee.ragdolldeaths.core.RagdollConfig config = com.frostfleee.ragdolldeaths.client.ConfigStore.get().copy();
+				com.frostfleee.lib.core.RagdollConfig config = com.frostfleee.lib.client.ConfigStore.get().copy();
 				config.deathCamera = true;
 				config.playerRagdolls = true;
-				com.frostfleee.ragdolldeaths.client.ConfigStore.save(config);
+				com.frostfleee.lib.client.ConfigStore.save(config);
 			});
 			server.runCommand("gamemode survival @a");
 			server.runCommand("effect clear @a");
@@ -1103,14 +1103,14 @@ public class RagdollVisualTest implements FabricClientGameTest {
 			film(context, server, "death-camera", 120, "damage @p 100 minecraft:mob_attack by @e[tag=hit,limit=1]");
 			context.runOnClient(client -> {
 				client.player.respawn();
-				com.frostfleee.ragdolldeaths.client.Compat.setScreen(null);
+				com.frostfleee.lib.client.Compat.setScreen(null);
 			});
 			context.waitTicks(20);
 			server.runCommand("gamemode spectator @a");
 			context.runOnClient(client -> {
-				com.frostfleee.ragdolldeaths.core.RagdollConfig config = com.frostfleee.ragdolldeaths.client.ConfigStore.get().copy();
+				com.frostfleee.lib.core.RagdollConfig config = com.frostfleee.lib.client.ConfigStore.get().copy();
 				config.deathCamera = false;
-				com.frostfleee.ragdolldeaths.client.ConfigStore.save(config);
+				com.frostfleee.lib.client.ConfigStore.save(config);
 			});
 		}
 		context.runOnClient(client -> client.options.fov().set(70));
@@ -1125,7 +1125,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 		server.runCommand(String.format("fill %d %d %d %d %d %d grass_block", x - 16, y - 1, z - 16, x + 16, y - 1, z + 16));
 		context.waitTicks(3);
 		server.runCommand("kill @e[type=!player]");
-		context.runOnClient(client -> com.frostfleee.ragdolldeaths.client.RagdollTracker.INSTANCE.clear());
+		context.runOnClient(client -> com.frostfleee.lib.client.RagdollTracker.INSTANCE.clear());
 		// The camera is the spectator's eyes, 1.62 above where it is put.
 		look(world, server, camX, camY - 1.62, camZ, atX, atY, atZ);
 		context.waitTicks(10);

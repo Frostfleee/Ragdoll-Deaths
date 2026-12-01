@@ -6,7 +6,7 @@
 		"version": "${version}",
 		"metadata": {
 			"name": "Ragdoll Deaths",
-			"description": "Dead mobs become real physics ragdolls, thrown by the blow that killed them: they tumble down stairs, slump against walls, float in water and burn where lava touched them. Client-side and purely visual.",
+			"description": "Dead mobs become real physics ragdolls, thrown by the blow that killed them: they tumble down stairs, slump against walls, float in water and burn where lava touched them. Client-side and purely visual; on a server it only turns on Ragdoll Stuff's death bodies.",
 			"contributors": {
 				"Frostfleee": "Owner"
 			},
@@ -33,11 +33,14 @@
 			{
 				"id": "fabric-api",
 				"versions": "*"
+			},
+			{
+				"id": "frostfleeelib",
+				"versions": ">=${libraryVersion}"
 			}
+		],
+		"jars": [
+			"META-INF/jars/frostfleee-library-modules.jar"
 		]
-	},
-	"mixin": "ragdolldeaths.mixins.json",
-	"minecraft": {
-		"environment": "client"
 	}
 }

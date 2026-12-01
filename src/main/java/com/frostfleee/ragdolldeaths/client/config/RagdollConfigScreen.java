@@ -1,9 +1,9 @@
 package com.frostfleee.ragdolldeaths.client.config;
 
-import com.frostfleee.ragdolldeaths.client.Compat;
-import com.frostfleee.ragdolldeaths.client.ConfigStore;
-import com.frostfleee.ragdolldeaths.core.RagdollConfig;
-import com.frostfleee.ragdolldeaths.core.WaterBehavior;
+import com.frostfleee.lib.client.Compat;
+import com.frostfleee.lib.client.ConfigStore;
+import com.frostfleee.lib.core.RagdollConfig;
+import com.frostfleee.lib.core.WaterBehavior;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Locale;
@@ -66,6 +66,8 @@ public final class RagdollConfigScreen extends OptionsSubScreen {
 				toggle("impactSounds", c.impactSounds, v -> c.impactSounds = v),
 				toggle("impactParticles", c.impactParticles, v -> c.impactParticles = v),
 				toggle("pushBodies", c.pushBodies, v -> c.pushBodies = v),
+				toggle("bodyInteractions", c.bodyInteractions, v -> c.bodyInteractions = v),
+				toggle("bodyInteractionsGuide", c.bodyInteractionsGuide, v -> c.bodyInteractionsGuide = v),
 				toggle("deathCamera", c.deathCamera, v -> c.deathCamera = v),
 				slider("deathCameraDistance", 3, 20, (int) Math.round(c.deathCameraDistance * 2.0),
 						v -> Component.translatable(KEY + "blocks", String.format(Locale.ROOT, "%.1f", v / 2.0)), v -> c.deathCameraDistance = v / 2.0),

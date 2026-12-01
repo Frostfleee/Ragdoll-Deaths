@@ -328,6 +328,39 @@ The self-test (`./selftest-all.sh`) checks most of this by itself, with Blood on
 - [ ] Bodies go limp at once: no bracing or reaching after death, but Fall Reflexes and Leg Kicks still work
 - [ ] Switch the game to each of the 25 languages: every setting has a name and tooltip, nothing overflows its button
 
+## 21. New in 1.2.2-beta
+
+The ragdolls moved into Frostfleee Library Modules, nested inside the Ragdoll Deaths jar. The self-test (`./selftest-all.sh`) runs everything above through the library, on every loader and game version; it does not look at the pictures, and it does not install the release jars in a real game.
+
+- [ ] Each release jar on its own in a fresh `mods` folder (with Fabric API on Fabric and Quilt): the game starts, Mod Menu (Fabric, Quilt) or the mods list (NeoForge, Forge) shows Ragdoll Deaths with Frostfleee Library Modules under it, and a killed zombie becomes a body
+- [ ] Ragdoll Deaths and Ragdoll Stuff installed together, in single player: one body per death, never two; the settings of Ragdoll Deaths (Blood, Stuck Arrows) still show on the bodies Ragdoll Stuff runs
+- [ ] An old `config/ragdolldeaths.json` from 1.2.1 loads with its settings kept
+- [ ] TNT next to a few bodies lying on the ground: they are thrown away from it; a wind charge fired at a body lifts and throws it
+- [ ] A piston facing a lying body, then powered: the body is pushed along with the piston's head (the self-test also fires one while the game is frozen for 0.6 seconds)
+- [ ] Bodies in flowing water are carried along; over a magma block's bubble column they are pulled down
+- [ ] Many deaths at once on a busy server (`/summon` 40 zombies, `/kill @e[type=zombie]`, ideally on a dedicated server with a slow tick): no body jumps back to where its zombie died and falls over a second time (the self-test fails if a dying mob is ever given a second body)
+- [ ] With Iris (Oculus on Forge) and a shader pack with shadows (Complementary, BSL, Sildur's, MakeUp Ultra Fast), NeoForge 1.21.1 and one 26.x version: a cow killed with an axe falls where it stood, is not thrown away, and its shadow lies under the body (GitHub issue 5; the self-test has no shader mod, so only a unit test checks this)
+- [ ] A zombie wearing an elytra killed against a wall: the wings stay out of the wall and the ground, and the arms and legs do not pass through them
+- [ ] A body lying with its legs crossed: one leg never passes through the other
+- [ ] Creepers killed while standing against a wall, in an inside corner, beside a fence and on a one-block ledge, with no blow (`/kill`) and with a sword hit (GitHub issue 4): each body falls or leans and then lies still within a few seconds; the head never keeps turning round on a body that stayed upright, and no part ends inside a block (the unit test `CreeperTerrainTest` throws 512 creeper bodies at those four and checks the same)
+
+**Body interactions (hold and push bodies).** The self-test looks at a lying body from two blocks away and checks that it is outlined, that pressing the left mouse button (through the game's own press) holds it, that it is carried as the player turns, that letting go drops it, and that the right mouse button shoves it. Then, with a reach of 12 (the entity interaction range attribute), it holds the body from about 9.5 blocks above it (further than the old limit of 8) and checks that it stays held at that distance; that the guide lists 2 controls while looking and 4 while holding; that the held body is still outlined in third person; that the scroll wheel (through the game's own scroll) moves it 0.5 blocks a notch, down to 1 block and up to the reach, without changing the hotbar slot; that the right mouse button while holding lets go, shoves the body on and swings the arm, and that the server saw the swing; and that the guide hides when Body Interactions Guide is off.
+- [ ] Look at a body: a thin white outline along its edge, and right of the crosshair two key caps, "LMB Hold" and "RMB Push", at every GUI scale; look away and they go
+- [ ] Hold a body: the guide shows four rows (LMB Hold lit, RMB Push, SCRL ↑ Closer, SCRL ↓ Further); the key caps line up and read clearly on a bright sky and on snow
+- [ ] With a longer reach (`/attribute @s minecraft:entity_interaction_range base set 10`, or `minecraft:player.entity_interaction_range` on 1.21 and 1.21.1, or a mod or weapon that adds reach): a body 9 blocks away is outlined, held at that distance, and scrolled out to 10 blocks at most; set it back to 3 while holding and the body comes in to 3 blocks
+- [ ] Holding a body, scroll the wheel: up brings it closer, down sends it further, from 1 block to your reach, and the hotbar slot never changes; let go and the wheel changes slots again
+- [ ] Holding a body, press F5 for third person (both views) and turn quickly: the outline stays on the body all the time it is held, also when the body lags behind the turn
+- [ ] Holding a body, press the right mouse button: the body is let go and shoved; your arm swings in first and third person, and a second player on a server (any server, the mod is only needed on your side) sees your arm swing
+- [ ] Body Interactions Guide off: no key caps, the outline still shows and holding still works
+- [ ] An old `config/ragdolldeaths.json` from 1.2.1 with `"handleBodies": false`: Body Interactions comes up off, and the file is saved with `"bodyInteractions": false`
+- [ ] Hold the left mouse button on a body and walk: it hangs in front of you and follows; let go and it drops. Nothing is mined or hit while you hold it
+- [ ] Hold a body by its torso, then by a hand and by a foot, and turn on the spot: held by the torso it swings round with you; by a limb it comes along, trailing behind the limb as a body dragged by an arm or a leg does
+- [ ] The right mouse button on a body shoves it the way you look; a living mob standing in front of the body is hit, not the body
+- [ ] Body Interactions off: no outline, no guide, and the mouse buttons and the scroll wheel hit, use and change slots as usual
+
+**On a server.** Ragdoll Deaths can now be installed on a dedicated server (it does nothing there but turn on Ragdoll Stuff's death bodies).
+- [ ] A dedicated server with Ragdoll Deaths only (Fabric, NeoForge, Forge): it starts without errors, and players with and without the mod can join
+
 ## Reporting
 
 One line per problem is enough:

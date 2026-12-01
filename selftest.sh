@@ -8,6 +8,19 @@
 # AL's packs) installed in the test game, then takes them out again (see selftest-emf.py).
 set -uo pipefail
 cd "$(dirname "$0")"
+# Python as a plain program. The Microsoft Store's "python" (Python Install Manager) runs it inside an app package,
+# which sees a copy of AppData\Local of its own: the build folders there (library and release jars) look empty to it.
+python() {
+	local exe
+	for exe in "$(cygpath -u "${LOCALAPPDATA:-}")"/Python/bin/python.exe "$(cygpath -u "${LOCALAPPDATA:-}")"/Python/pythoncore-*/python.exe \
+		"/c/Program Files"/Python3*/python.exe; do
+		if [ -x "$exe" ]; then
+			"$exe" "$@"
+			return
+		fi
+	done
+	command python "$@"
+}
 loader=$1; shift
 case $loader in
 	fabric) dir=legacy; extra=("-Ploader=fabric") ;;
@@ -69,7 +82,13 @@ else
 		sleep 5
 	done
 fi
-grep -a "SELFTEST title\|SELFTEST in world\|SELFTEST [0-9]\|Loading Minecraft .* with \(Fabric\|Quilt\)\|Mixing .* from ragdolldeaths\|Exception\|Disabling ragdolls\|Physics ragdoll failed" "$log" | grep -v "^\s*at " | sed 's/^.*\(SELFTEST\)/\1/' | cut -c1-220 | head -40
+# Gradle can still be writing the game's last lines into the log when it hands control back (once, 2026-11-28, the
+# RESULT line arrived after it had been looked for): wait for Gradle's own closing line, written last, before reading.
+for wait in $(seq 1 60); do
+	grep -aqE "^BUILD (SUCCESSFUL|FAILED)" "$log" && break
+	sleep 1
+done
+grep -a "SELFTEST title\|SELFTEST in world\|SELFTEST [0-9]\|Loading Minecraft .* with \(Fabric\|Quilt\)\|Mixing .* from frostfleeelib\|Exception\|Disabling ragdolls\|Physics ragdoll failed" "$log" | grep -v "^\s*at " | sed 's/^.*\(SELFTEST\)/\1/' | cut -c1-220 | head -40
 # Last and uncut: selftest-all.sh reads this line, however much came before it.
 grep -a "SELFTEST RESULT" "$log" | sed 's/^.*\(SELFTEST\)/\1/'
-echo "mixins applied: $(grep -ac 'from ragdolldeaths\|from #ragdolldeaths' "$log")  gradle rc=$rc  log=$log"
+echo "mixins applied: $(grep -ac 'from frostfleeelib\|from #frostfleeelib' "$log")  gradle rc=$rc  log=$log"

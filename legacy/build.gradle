@@ -3,12 +3,17 @@ plugins {
 }
 
 // The Fabric and Quilt jars for Minecraft 1.21.x. That game is obfuscated, so this build maps it to Mojang's names
-// with the remapping Loom; 26.x is built by the root build. The sources are the same ones in ../src: the shared
-// code, then the code for this game-version band (src/<compat>), which replaces what moved between versions.
-// Run it with ./gradlew -p legacy build -Pminecraft_version=... -Pcompat=... from the project root.
+// with the remapping Loom; 26.x is built by the root build. The sources are the same ones in ../src. The ragdolls
+// themselves are in Frostfleee Library Modules: -Plibrary_jar=<the library jar for the same loader and game versions>
+// compiles against it, loads it in the game, and nests it in this jar.
+// Run it with ./gradlew -p legacy build -Pminecraft_version=... -Pcompat=... -Plibrary_jar=... from the project root.
 def src = rootDir.toPath().resolve('../src').normalize().toFile()
 def compat = project.compat
 def loader = project.findProperty('loader') ?: 'fabric'
+def libraryJar = file(project.library_jar)
+// The game here is mapped while building, which only works for a jar in Fabric's format: a Quilt build compiles against
+// the library's Fabric jar (the same code) and carries the Quilt one (-Plibrary_compile_jar=<the Fabric jar>).
+def libraryCompileJar = file(project.findProperty('library_compile_jar') ?: project.library_jar)
 
 // Build outside OneDrive, whose sync locks files under build/ mid-build.
 layout.buildDirectory = file("${System.getenv('LOCALAPPDATA')}/ragdolldeaths-build/legacy-${loader}-${compat}")
@@ -16,10 +21,10 @@ layout.buildDirectory = file("${System.getenv('LOCALAPPDATA')}/ragdolldeaths-bui
 sourceSets {
 	main {
 		java {
-			srcDirs = ["$src/main/java", "$src/$compat/java", "$src/fabric/java", "$src/fabric_$compat/java", "$src/forgelike_$compat/java"]
+			srcDirs = ["$src/main/java", "$src/fabric/java"]
 		}
 		resources {
-			srcDirs = ["$src/main/resources", "$src/$loader/resources", "$src/forgelike/resources"]
+			srcDirs = ["$src/main/resources", "$src/$loader/resources"]
 		}
 	}
 }
@@ -46,7 +51,7 @@ loom {
 			vmArg '-Dmixin.debug.verbose=true'
 			// -Pselftest makes the game create a world, kill some mobs and the player, log SELFTEST lines and quit (see SelfTest).
 			if (project.hasProperty('selftest')) {
-				vmArg '-Dragdolldeaths.selftest=true'
+				vmArg '-Dfrostfleeelib.selftest=true'
 			}
 			if (project.hasProperty('quiltRun')) {
 				// Quilt reads its own names for Loom's development flags; without them it loads no mods from the classpath.
@@ -97,36 +102,35 @@ dependencies {
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	}
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modImplementation files(libraryCompileJar)
 	modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") {
 		transitive = false
 	}
 }
 
 processResources {
+	// A Quilt development run (-PquiltRun) loads the library from the classpath: the jar it is nested in only exists
+	// in a built mod, and Quilt refuses to start when a listed nested jar is missing. Built jars keep the entry.
+	def quiltRunResources = project.hasProperty('quiltRun')
+	inputs.property 'quiltRunResources', quiltRunResources
+	if (quiltRunResources) {
+		filesMatching('quilt.mod.json') {
+			filter { it.trim() == '"META-INF/jars/frostfleee-library-modules.jar"' ? '' : it }
+		}
+	}
 	// Quilt reads ">=1.21.2 <1.21.5" as one bound; it takes the two bounds as {"all": [">=1.21.2", "<1.21.5"]}.
 	def quiltMinecraftRange = '{ "all": [' + project.minecraft_range.split(' ').collect { '"' + it + '"' }.join(', ') + '] }'
-	def props = [version: project.version, minecraftRange: project.minecraft_range, quiltMinecraftRange: quiltMinecraftRange]
+	def props = [version: project.version, minecraftRange: project.minecraft_range, quiltMinecraftRange: quiltMinecraftRange,
+			libraryVersion: project.library_version]
 	inputs.properties props
-	// the mixin list depends on the game version; bump filterRevision when editing the filters below
-	inputs.property 'compat', compat
 	// Gradle does not see edits to the filters below: bump this when changing them, so the resources are rebuilt.
-	inputs.property 'filterRevision', 4
+	inputs.property 'filterRevision', 5
 	filesMatching(["fabric.mod.json", "quilt.mod.json"]) {
 		expand props
-		// 1.21.x runs on Java 21, and adds ghost bodies with a mixin of its own.
+		// 1.21.x runs on Java 21.
 		filter { it.replace('">=25"', '">=21"') }
-		filter { it.replace('"config": "ragdolldeaths.mixins.json",', '"config": "ragdolldeaths.mixins.json", "environment": "client" }, { "config": "ragdolldeaths.ghosts.mixins.json",') }
-		filter { it.replace('"mixin": "ragdolldeaths.mixins.json",', '"mixin": ["ragdolldeaths.mixins.json", "ragdolldeaths.ghosts.mixins.json"],') }
 		// The jar is mapped to Fabric's intermediary names; Quilt assumes its own hashed names unless told, and refuses it.
 		filter { it.replace('"group": "com.frostfleee",', '"group": "com.frostfleee", "intermediate_mappings": "net.fabricmc:intermediary",') }
-	}
-	filesMatching('ragdolldeaths.mixins.json') {
-		filter { it.replace('JAVA_25', 'JAVA_21') }
-		// 1.21 and 1.21.1 have no render states: their hooks make the mod's own stand-ins instead (src/mc1_21_0).
-		if (compat == 'mc1_21_0') {
-			filter { it.replace('"EntityRendererMixin",', '"ModelBakeMixin", "ModelRootMixin", "AgeableListModelAccessor", "CubeAccessor", "SlimeSquishMixin",').replace('"LivingEntityRendererAccessor",', '"LivingEntityRendererFlipAccessor",') }
-			filter { it.replace('"EntityRenderStateMixin",', '') }
-		}
 	}
 }
 
@@ -142,6 +146,11 @@ java {
 }
 
 jar {
+	// The library (already in intermediary names) goes inside the jar, where fabric.mod.json and quilt.mod.json list it.
+	from(libraryJar) {
+		into 'META-INF/jars'
+		rename { 'frostfleee-library-modules.jar' }
+	}
 	from("$src/../LICENSE") {
 		rename { "${it}_ragdolldeaths" }
 	}

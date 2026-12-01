@@ -8,14 +8,34 @@ cd "$(dirname "$0")"
 which=${1:-all}
 filter=${2:-}
 
+# Each run loads the Frostfleee Library Modules jar of its loader and game versions (built by the library's build-all.sh).
+LIBRARY_VERSION=$(grep '^library_version=' gradle.properties | cut -d= -f2)
+LIBRARY="$(cygpath -u "$LOCALAPPDATA")/frostfleeelib-build/library-jars"
+
 run() { # run <loader> <label> <selftest.sh arguments...>
 	local loader=$1 label=$2
 	shift 2
 	if [ "$which" != all ] && [ "$which" != "$loader" ]; then return; fi
 	if [ -n "$filter" ] && [[ "$label" != *"$filter"* ]]; then return; fi
 	if [ -n "${SKIP:-}" ] && [[ "$label" =~ $SKIP ]]; then return; fi
+	local group=$label name
+	case $label in
+		26.2-edge) group=26.2-26.3 ;;
+		1.21-edge) group=1.21-1.21.1 ;;
+		1.21.3-edge) group=1.21.3-1.21.4 ;;
+		1.21.6-edge) group=1.21.6-1.21.8 ;;
+		1.21.9-edge) group=1.21.9-1.21.10 ;;
+	esac
+	case $loader in fabric) name=Fabric ;; quilt) name=Quilt ;; neoforge) name=NeoForge ;; forge) name=Forge ;; esac
+	local jar="$LIBRARY/$name/$LIBRARY_VERSION/Frostfleee Library Modules v$LIBRARY_VERSION - $name $group.jar"
+	if [ ! -f "$jar" ]; then
+		echo "$loader $label: NO RESULT (missing the library jar $jar)"
+		return
+	fi
 	local out
-	out=$(./selftest.sh "$@" 2>&1)
+	# A 1.21.x Quilt run maps the game while building, which needs the library's Fabric jar (see legacy/build.gradle).
+	local fabric="$LIBRARY/Fabric/$LIBRARY_VERSION/Frostfleee Library Modules v$LIBRARY_VERSION - Fabric $group.jar"
+	out=$(./selftest.sh "$@" "-Plibrary_jar=$jar" "-Plibrary_compile_jar=$fabric" 2>&1)
 	local result
 	result=$(grep -a "SELFTEST RESULT" <<<"$out" | sed 's/.*SELFTEST //')
 	echo "$loader $label: ${result:-NO RESULT ($(tail -1 <<<"$out"))}"

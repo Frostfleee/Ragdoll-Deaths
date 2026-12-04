@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.2
+
+The release of 1.2.2-beta, with these on top:
+
+### Changed
+- **With Ragdoll Stuff, the bodies of the dead follow Ragdoll Deaths' settings.** The bodies Ragdoll Stuff's server runs for every player now follow only Ragdoll Deaths' settings, never Ragdoll Stuff's (whose settings are for its living ragdolls): Always Vanilla Death, Player Ragdolls, Thrown Riders, Hit Strength, Explosion Strength, Body Lifetime, Max Active Ragdolls, Player Body Until Respawn, Water Behavior, Sink in Lava, Push Bodies, Reflexes, Leg Kicks, Knees and Elbows and Body Interactions. Skeletons come apart, a snow golem loses its head and blazes and breezes drop their rods, as on bodies Ragdoll Deaths runs itself. On a dedicated server they are read from the server's own `config/ragdolldeaths.json`, written with the defaults the first time it starts with both mods.
+
+### Fixed
+- With Ragdoll Stuff and Knees and Elbows on, its bodies were drawn with a gap at the waist: each upper leg was put where the server's whole leg was. Bodies drawn from the server now have knees exactly when the server's do.
+- With Ragdoll Stuff, skeletons never came apart.
+- A piston that fired while the game froze for a moment could leave a body unpushed, when a part of it lay just beside the piston's head.
+- With Knees and Elbows on, a body that landed hard could come to rest with a knee or an elbow folded far past its stop (once 82 degrees), more often while the game was busy. A knee or an elbow far past its stop is now turned back to it.
+- A mob that died while the game froze for a second or more (a lag spike) vanished in a puff of smoke instead of leaving a body: the game heard of its death and its removal at once and never drew it dead. It now gets its body where it stood.
+- A body pressed against a wall could catch on the seam between two of its blocks. A zombie that died in a bubble column one block wide could stay stuck under the water instead of rising. A wall's blocks now count as one smooth face.
+
 ## 1.2.2-beta
 
 ### New

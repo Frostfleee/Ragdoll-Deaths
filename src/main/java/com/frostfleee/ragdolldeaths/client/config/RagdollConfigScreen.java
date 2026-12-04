@@ -43,7 +43,7 @@ public final class RagdollConfigScreen extends OptionsSubScreen {
 	protected void addOptions() {
 		RagdollConfig c = draft;
 
-		// Two to a row, in this order (the owner's layout).
+		// Two to a row, in this order.
 		Compat.addHeader(list, header("general"), font);
 		list.addSmall(
 				toggle("enabled", c.enabled, v -> c.enabled = v),

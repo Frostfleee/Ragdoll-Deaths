@@ -23,7 +23,7 @@ A small, client-side visual mod. When a mob dies, its body becomes a real physic
 
 ## Installation
 
-Pick the jar for your loader and game version, for example `Ragdoll Deaths v1.2.2-beta - NeoForge 26.2-26.3.jar` or `Ragdoll Deaths v1.2.2-beta - Fabric 1.21.5-1.21.8.jar`, and put it in your `mods` folder. On Quilt, add the Quilted Fabric API too; the Fabric jar carries the parts of Fabric API it uses. Add Mod Menu on Fabric or Quilt if you want the settings screen. The ragdolls themselves are in Frostfleee Library Modules, which comes inside the jar: nothing else to install. NeoForge and Forge have the settings screen built in, under *Mods → Ragdoll Deaths → Config*.
+Pick the jar for your loader and game version, for example `Ragdoll Deaths v1.2.2 - NeoForge 26.2-26.3.jar` or `Ragdoll Deaths v1.2.2 - Fabric 1.21.5-1.21.8.jar`, and put it in your `mods` folder. On Quilt, add the Quilted Fabric API too; the Fabric jar carries the parts of Fabric API it uses. Add Mod Menu on Fabric or Quilt if you want the settings screen. The ragdolls themselves are in Frostfleee Library Modules, which comes inside the jar: nothing else to install. NeoForge and Forge have the settings screen built in, under *Mods → Ragdoll Deaths → Config*.
 
 The mod is **client-side**. Servers don't need it: in multiplayer, each player who installs it sees the ragdolls on their own screen. It can be installed on a server too, where it does nothing but turn on [Ragdoll Stuff](../Ragdoll%20Stuff)'s death bodies (Ragdoll Stuff makes dead mobs into bodies only with Ragdoll Deaths installed alongside it); no rendering code ever loads server-side.
 

@@ -361,6 +361,19 @@ The ragdolls moved into Frostfleee Library Modules, nested inside the Ragdoll De
 **On a server.** Ragdoll Deaths can now be installed on a dedicated server (it does nothing there but turn on Ragdoll Stuff's death bodies).
 - [ ] A dedicated server with Ragdoll Deaths only (Fabric, NeoForge, Forge): it starts without errors, and players with and without the mod can join
 
+## 22. New in 1.2.2
+
+With Ragdoll Stuff, the bodies its server runs follow only Ragdoll Deaths' settings. Ragdoll Stuff's self-test checks some of this with Ragdoll Deaths installed (a mob Ragdoll Deaths leaves out gets no corpse, one Ragdoll Stuff switched off still does, the guide on a corpse follows Ragdoll Deaths' switch, a corpse's parts meet at their joints).
+
+- [ ] Ragdoll Deaths and Ragdoll Stuff, single player, Knees and Elbows on: a zombie killed with a sword falls with its legs bending at the knees and no gap between the legs and the torso; off: whole legs, no gap either
+- [ ] Same, a skeleton killed with a sword: it falls whole and comes apart where it lands; hit with a Knockback II sword: it shatters at once
+- [ ] Same, Hit Strength at 0: a killed zombie only slumps; Explosion Strength at 2: TNT throws bodies about twice as far
+- [ ] Same, Body Lifetime 1 s: bodies go after a second; Max Active Ragdolls 4 and ten kills: at most four bodies
+- [ ] Same, Push Bodies off: walking into a body does not move it; Body Interactions off: a body cannot be held or pushed (a living ragdoll still can, by Ragdoll Stuff's own switch)
+- [ ] Dedicated server with both mods: `config/ragdolldeaths.json` appears on its first start; `bodyLifetimeTicks` 40 and a restart: corpses go after two seconds
+- [ ] Ragdoll Stuff 1.0.0 with Ragdoll Deaths 1.2.2-beta: the game refuses to start and asks for Ragdoll Deaths 1.2.2
+- [ ] Knees and Elbows on, Physics Quality Low (two substeps, as when the game is busy): ten zombies dropped from 4 blocks; none comes to rest with a knee or an elbow bent far past its stop or the wrong way
+
 ## Reporting
 
 One line per problem is enough:

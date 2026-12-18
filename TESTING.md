@@ -13,7 +13,7 @@ Every living mob in Minecraft 26.3, grouped by the animation code it uses. Check
 
 **Automatic screenshots.** `./gradlew runClientGameTest -PvisualTests` opens a fresh flat test world by itself, stages a hit up close, a TNT blast, a fall off a ledge, a burning zombie falling 40 blocks and a body in a flowing channel, then closes. Screenshots land in `build/run/clientGameTest/screenshots`. It's a quick first look before the manual checks below.
 
-**Every loader and game version.** `./selftest-all.sh all` starts the game once per release jar group (Fabric, Quilt, NeoForge and Forge, 1.21 to 26.3) with `-Dragdolldeaths.selftest=true`. Each run creates a world, kills fifteen mobs (zombie, skeleton, creeper, spider, cow, shulker, slime, villager, enderman, piglin, horse, wolf, cat, pillager, vindicator) on a stone stage in the sky, carries one more body 90 blocks from where its mob died, kills the player, respawns, takes three screenshots, and prints one line: `PASS` when every mob became a physics body with nothing inside a block, the bodies were drawn, the dead player's body was there and followed by the death camera, it outlasted the body lifetime (Player Body Until Respawn), it was gone after the respawn, and the far-carried body was still drawn. With `EMF=1` in front, it runs with Entity Model Features and resource packs made for it (Fresh Animations, AL's packs) installed, then takes them out again. `EDGES=1` adds the oldest version of the groups built against a newer one; `./selftest.sh <loader> <-P...>` runs a single one (see `selftest-all.sh` for the values). Quilt runs start the game on the Quilt loader itself (`-PquiltRun`).
+**Every loader and game version.** `./selftest-all.sh all` starts the game once per release jar group (Fabric, Quilt, NeoForge and Forge, 1.21 to 26.3) with `-Dragdolldeaths.selftest=true`. Each run creates a world, kills sixteen mobs (zombie, skeleton, creeper, spider, cow, shulker, slime, villager, enderman, piglin, horse, wolf, cat, pillager, vindicator, pig) on a stone stage in the sky, carries one more body 90 blocks from where its mob died, kills the player, respawns, takes three screenshots, and prints one line: `PASS` when every mob became a physics body with nothing inside a block, the bodies were drawn, the dead player's body was there and followed by the death camera, it outlasted the body lifetime (Player Body Until Respawn), it was gone after the respawn, and the far-carried body was still drawn. With `EMF=1` in front, it runs with Entity Model Features and resource packs made for it (Fresh Animations, AL's packs) installed, then takes them out again; the release check runs it on Fabric 26.2-26.3 and needs it to pass. `EDGES=1` adds the oldest version of the groups built against a newer one; `./selftest.sh <loader> <-P...>` runs a single one (see `selftest-all.sh` for the values). Quilt runs start the game on the Quilt loader itself (`-PquiltRun`).
 
 **Before calling a version finished:** `./release-check.sh` runs everything above, checks that nothing was left out, builds the release jars and checks them. It must end with `RELEASE CHECK PASSED`. `./release-check.sh --quick` is the fast version without the game.
 
@@ -221,7 +221,7 @@ Use `/summon creeper ~ ~ ~5 {ExplosionRadius:3}` and wait for it to blow up near
 - [x] Kill the rider while its mount is walking or galloping: it is carried forward a little as it falls
 - [x] Player on a horse (third person): thrown off and lands
 - [x] The mount is not affected and keeps moving
-- [ ] Rider in a boat or minecart (changed in 1.2.1): a zombie in a boat and one in a minecart, killed sitting still and while moving: each becomes a body that slumps out of the seat with the vehicle's momentum, with Thrown Riders on or off
+- [x] Rider in a boat or minecart (changed in 1.2.1): a zombie in a boat and one in a minecart, killed sitting still and while moving: each becomes a body that slumps out of the seat with the vehicle's momentum, with Thrown Riders on or off
 - [x] *Thrown Riders* off: riders keep the vanilla death
 
 ## 16. New in 1.1.0: uneven ground and culling
@@ -298,65 +298,65 @@ The self-test (`./selftest-all.sh`) checks most of this by itself: three arrows 
 The self-test (`./selftest-all.sh`) checks most of this by itself, with Blood on for its run: a zombie villager in a boat and a drowned in a minecart become bodies, a husk wearing an elytra has its wings carried by its body, a sulfur cube holding a gold block has the block carried (26.2 and 26.3), the skeleton on the stage breaks apart on landing and one killed in the air over the void lets its bones go, blood drops, ground stains, blood on bodies and on a hurt cow are all drawn, and the settings screen opens. It does not look at the pictures: the points below are checked by eye.
 
 **Skeletons**
-- [ ] A skeleton hit hard (a sword with Knockback, a sprint hit, an explosion): it breaks apart at once and the bones scatter
-- [ ] A skeleton killed gently (`/kill`, poison, a light hit): it falls whole, then breaks apart where it lands
-- [ ] A skeleton killed over the void, and one killed in deep water: after about 1.5 seconds its bones come apart where they are, without being thrown, and drift or sink on their own
-- [ ] There is no *Skeletons Break Apart* setting
+- [x] A skeleton hit hard (a sword with Knockback, a sprint hit, an explosion): it breaks apart at once and the bones scatter
+- [x] A skeleton killed gently (`/kill`, poison, a light hit): it falls whole, then breaks apart where it lands
+- [x] A skeleton killed over the void, and one killed in deep water: after about 1.5 seconds its bones come apart where they are, without being thrown, and drift or sink on their own
+- [x] There is no *Skeletons Break Apart* setting
 
 **Boats and minecarts:** see section 15.
 
 **Elytra and sulfur cubes**
-- [ ] A player, a zombie and a piglin wearing an elytra, killed from the front, the back and with an explosion: the wings stay on the body's back as it falls, tumbles and lies down. A cape still follows as before
-- [ ] 26.2 and 26.3: a sulfur cube that has swallowed a block (give it one, or `item replace entity @e[type=sulfur_cube,limit=1,sort=nearest] armor.body with minecraft:gold_block`), killed: the block turns and falls with the cube and stays inside it. One holding a mob head too
+- [x] A player, a zombie and a piglin wearing an elytra, killed from the front, the back and with an explosion: the wings stay on the body's back as it falls, tumbles and lies down. A cape still follows as before
+- [x] 26.2 and 26.3: a sulfur cube that has swallowed a block (give it one, or `item replace entity @e[type=sulfur_cube,limit=1,sort=nearest] armor.body with minecraft:gold_block`), killed: the block turns and falls with the cube and stays inside it. One holding a mob head too
 
 **Blood** (turn it on first)
-- [ ] It is named *Blood*, without "(Beta)", in General, off after *Reset to Defaults*; there is no Beta section
-- [ ] A zombie hit hard: round red drops spray out from where it was struck, with a little fine mist; drops falling on the ground leave small stains
-- [ ] The body drips for a few seconds; once it lies still a pool spreads under the wound, in two or three steps
-- [ ] A hard landing (a fall, an explosion) splatters drops and leaves a stain where it hit
-- [ ] Stains lie flat on the block, do not flicker where they overlap, and fade away after about half a minute; none form on water or lava, and none float in the air
-- [ ] The dead body has blood on its skin around the wound and in a few other places; it goes into lava and burns over the blood
-- [ ] Living mobs: hit a cow, a villager and a zombie a few times without killing them. Blood shows on them, more as their health drops (below three quarters, half and a quarter), and goes when they heal. Several of the same mob do not all look alike. The blood they had stays when they die
-- [ ] A skeleton, an iron golem, a slime, a blaze, an allay and a mannequin never bleed, alive or dead; nothing bleeds in lava
-- [ ] Blood off: no drops, stains or blood on any mob, alive or dead
+- [x] It is named *Blood*, without "(Beta)", in General, off after *Reset to Defaults*; there is no Beta section
+- [x] A zombie hit hard: round red drops spray out from where it was struck, with a little fine mist; drops falling on the ground leave small stains
+- [x] The body drips for a few seconds; once it lies still a pool spreads under the wound, in two or three steps
+- [x] A hard landing (a fall, an explosion) splatters drops and leaves a stain where it hit
+- [x] Stains lie flat on the block, do not flicker where they overlap, and fade away after about half a minute; none form on water or lava, and none float in the air
+- [x] The dead body has blood on its skin around the wound and in a few other places; it goes into lava and burns over the blood
+- [x] Living mobs: hit a cow, a villager and a zombie a few times without killing them. Blood shows on them, more as their health drops (below three quarters, half and a quarter), and goes when they heal. Several of the same mob do not all look alike. The blood they had stays when they die
+- [x] A skeleton, an iron golem, a slime, a blaze, an allay and a mannequin never bleed, alive or dead; nothing bleeds in lava
+- [x] Blood off: no drops, stains or blood on any mob, alive or dead
 
 **Settings screen**
-- [ ] The layout, two to a row: General (Ragdoll Deaths, Player Ragdolls / Body Lifetime, Animation Speed / Max Distance, Max Bodies / Hide Death Tint, Blood / Stuck Arrows on Bodies, Stuck Arrows on Living Mobs), Physics (Physics Bodies, Physics Quality / Knees and Elbows, Impact Sounds / Impact Dust, Push Dead Bodies / Death Camera, Death Camera Distance / Death Camera Rotation, Player Body Until Respawn), Motion (Hit Push, Fall Reflexes / Explosion Throw, Bounce / Limb Animation, Leg Kicks), Environment (Water Deaths, Sink in Lava / Fall Impact, Thrown Riders), then Always Vanilla Death full width, then Reset to Defaults and Done
-- [ ] No *Max Physics Bodies*, *Dying Muscles* or *Skeletons Break Apart*; *Death Camera Circling* reads *Death Camera Rotation*
-- [ ] *Max Bodies* at 4: kill ten mobs at once; at most four bodies, the rest the vanilla death
-- [ ] A settings file from 1.2.0 (with `maxBodies`, `muscleSeconds` and `skeletonsBreak` in it) loads with its other settings kept, and those three are gone from the file after *Done*
-- [ ] Bodies go limp at once: no bracing or reaching after death, but Fall Reflexes and Leg Kicks still work
-- [ ] Switch the game to each of the 25 languages: every setting has a name and tooltip, nothing overflows its button
+- [x] The layout, two to a row: General (Ragdoll Deaths, Player Ragdolls / Body Lifetime, Animation Speed / Max Distance, Max Bodies / Hide Death Tint, Blood / Stuck Arrows on Bodies, Stuck Arrows on Living Mobs), Physics (Physics Bodies, Physics Quality / Knees and Elbows, Impact Sounds / Impact Dust, Push Dead Bodies / Death Camera, Death Camera Distance / Death Camera Rotation, Player Body Until Respawn), Motion (Hit Push, Fall Reflexes / Explosion Throw, Bounce / Limb Animation, Leg Kicks), Environment (Water Deaths, Sink in Lava / Fall Impact, Thrown Riders), then Always Vanilla Death full width, then Reset to Defaults and Done
+- [x] No *Max Physics Bodies*, *Dying Muscles* or *Skeletons Break Apart*; *Death Camera Circling* reads *Death Camera Rotation*
+- [x] *Max Bodies* at 4: kill ten mobs at once; at most four bodies, the rest the vanilla death
+- [x] A settings file from 1.2.0 (with `maxBodies`, `muscleSeconds` and `skeletonsBreak` in it) loads with its other settings kept, and those three are gone from the file after *Done*
+- [x] Bodies go limp at once: no bracing or reaching after death, but Fall Reflexes and Leg Kicks still work
+- [x] Switch the game to each of the 25 languages: every setting has a name and tooltip, nothing overflows its button
 
 ## 21. New in 1.2.2-beta
 
 The ragdolls moved into Frostfleee Library Modules, nested inside the Ragdoll Deaths jar. The self-test (`./selftest-all.sh`) runs everything above through the library, on every loader and game version; it does not look at the pictures, and it does not install the release jars in a real game.
 
-- [ ] Each release jar on its own in a fresh `mods` folder (with Fabric API on Fabric and Quilt): the game starts, Mod Menu (Fabric, Quilt) or the mods list (NeoForge, Forge) shows Ragdoll Deaths with Frostfleee Library Modules under it, and a killed zombie becomes a body
-- [ ] Ragdoll Deaths and Ragdoll Stuff installed together, in single player: one body per death, never two; the settings of Ragdoll Deaths (Blood, Stuck Arrows) still show on the bodies Ragdoll Stuff runs
-- [ ] An old `config/ragdolldeaths.json` from 1.2.1 loads with its settings kept
-- [ ] TNT next to a few bodies lying on the ground: they are thrown away from it; a wind charge fired at a body lifts and throws it
-- [ ] A piston facing a lying body, then powered: the body is pushed along with the piston's head (the self-test also fires one while the game is frozen for 0.6 seconds)
-- [ ] Bodies in flowing water are carried along; over a magma block's bubble column they are pulled down
-- [ ] Many deaths at once on a busy server (`/summon` 40 zombies, `/kill @e[type=zombie]`, ideally on a dedicated server with a slow tick): no body jumps back to where its zombie died and falls over a second time (the self-test fails if a dying mob is ever given a second body)
-- [ ] With Iris (Oculus on Forge) and a shader pack with shadows (Complementary, BSL, Sildur's, MakeUp Ultra Fast), NeoForge 1.21.1 and one 26.x version: a cow killed with an axe falls where it stood, is not thrown away, and its shadow lies under the body (GitHub issue 5; the self-test has no shader mod, so only a unit test checks this)
-- [ ] A zombie wearing an elytra killed against a wall: the wings stay out of the wall and the ground, and the arms and legs do not pass through them
-- [ ] A body lying with its legs crossed: one leg never passes through the other
-- [ ] Creepers killed while standing against a wall, in an inside corner, beside a fence and on a one-block ledge, with no blow (`/kill`) and with a sword hit (GitHub issue 4): each body falls or leans and then lies still within a few seconds; the head never keeps turning round on a body that stayed upright, and no part ends inside a block (the unit test `CreeperTerrainTest` throws 512 creeper bodies at those four and checks the same)
+- [x] Each release jar on its own in a fresh `mods` folder (with Fabric API on Fabric and Quilt): the game starts, Mod Menu (Fabric, Quilt) or the mods list (NeoForge, Forge) shows Ragdoll Deaths with Frostfleee Library Modules under it, and a killed zombie becomes a body
+- [x] Ragdoll Deaths and Ragdoll Stuff installed together, in single player: one body per death, never two; the settings of Ragdoll Deaths (Blood, Stuck Arrows) still show on the bodies Ragdoll Stuff runs
+- [x] An old `config/ragdolldeaths.json` from 1.2.1 loads with its settings kept
+- [x] TNT next to a few bodies lying on the ground: they are thrown away from it; a wind charge fired at a body lifts and throws it
+- [x] A piston facing a lying body, then powered: the body is pushed along with the piston's head (the self-test also fires one while the game is frozen for 0.6 seconds)
+- [x] Bodies in flowing water are carried along; over a magma block's bubble column they are pulled down
+- [x] Many deaths at once on a busy server (`/summon` 40 zombies, `/kill @e[type=zombie]`, ideally on a dedicated server with a slow tick): no body jumps back to where its zombie died and falls over a second time (the self-test fails if a dying mob is ever given a second body)
+- [x] With Iris (Oculus on Forge) and a shader pack with shadows (Complementary, BSL, Sildur's, MakeUp Ultra Fast), NeoForge 1.21.1 and one 26.x version: a cow killed with an axe falls where it stood, is not thrown away, and its shadow lies under the body (GitHub issue 5; the self-test has no shader mod, so only a unit test checks this)
+- [x] A zombie wearing an elytra killed against a wall: the wings stay out of the wall and the ground, and the arms and legs do not pass through them
+- [x] A body lying with its legs crossed: one leg never passes through the other
+- [x] Creepers killed while standing against a wall, in an inside corner, beside a fence and on a one-block ledge, with no blow (`/kill`) and with a sword hit (GitHub issue 4): each body falls or leans and then lies still within a few seconds; the head never keeps turning round on a body that stayed upright, and no part ends inside a block (the unit test `CreeperTerrainTest` throws 512 creeper bodies at those four and checks the same)
 
 **Body interactions (hold and push bodies).** The self-test looks at a lying body from two blocks away and checks that it is outlined, that pressing the left mouse button (through the game's own press) holds it, that it is carried as the player turns, that letting go drops it, and that the right mouse button shoves it. Then, with a reach of 12 (the entity interaction range attribute), it holds the body from about 9.5 blocks above it (further than the old limit of 8) and checks that it stays held at that distance; that the guide lists 2 controls while looking and 4 while holding; that the held body is still outlined in third person; that the scroll wheel (through the game's own scroll) moves it 0.5 blocks a notch, down to 1 block and up to the reach, without changing the hotbar slot; that the right mouse button while holding lets go, shoves the body on and swings the arm, and that the server saw the swing; and that the guide hides when Body Interactions Guide is off.
-- [ ] Look at a body: a thin white outline along its edge, and right of the crosshair two key caps, "LMB Hold" and "RMB Push", at every GUI scale; look away and they go
-- [ ] Hold a body: the guide shows four rows (LMB Hold lit, RMB Push, SCRL ↑ Closer, SCRL ↓ Further); the key caps line up and read clearly on a bright sky and on snow
-- [ ] With a longer reach (`/attribute @s minecraft:entity_interaction_range base set 10`, or `minecraft:player.entity_interaction_range` on 1.21 and 1.21.1, or a mod or weapon that adds reach): a body 9 blocks away is outlined, held at that distance, and scrolled out to 10 blocks at most; set it back to 3 while holding and the body comes in to 3 blocks
-- [ ] Holding a body, scroll the wheel: up brings it closer, down sends it further, from 1 block to your reach, and the hotbar slot never changes; let go and the wheel changes slots again
-- [ ] Holding a body, press F5 for third person (both views) and turn quickly: the outline stays on the body all the time it is held, also when the body lags behind the turn
-- [ ] Holding a body, press the right mouse button: the body is let go and shoved; your arm swings in first and third person, and a second player on a server (any server, the mod is only needed on your side) sees your arm swing
-- [ ] Body Interactions Guide off: no key caps, the outline still shows and holding still works
-- [ ] An old `config/ragdolldeaths.json` from 1.2.1 with `"handleBodies": false`: Body Interactions comes up off, and the file is saved with `"bodyInteractions": false`
-- [ ] Hold the left mouse button on a body and walk: it hangs in front of you and follows; let go and it drops. Nothing is mined or hit while you hold it
-- [ ] Hold a body by its torso, then by a hand and by a foot, and turn on the spot: held by the torso it swings round with you; by a limb it comes along, trailing behind the limb as a body dragged by an arm or a leg does
-- [ ] The right mouse button on a body shoves it the way you look; a living mob standing in front of the body is hit, not the body
-- [ ] Body Interactions off: no outline, no guide, and the mouse buttons and the scroll wheel hit, use and change slots as usual
+- [x] Look at a body: a thin white outline along its edge, and right of the crosshair two key caps, "LMB Hold" and "RMB Push", at every GUI scale; look away and they go
+- [x] Hold a body: the guide shows four rows (LMB Hold lit, RMB Push, SCRL ↑ Closer, SCRL ↓ Further); the key caps line up and read clearly on a bright sky and on snow
+- [x] With a longer reach (`/attribute @s minecraft:entity_interaction_range base set 10`, or `minecraft:player.entity_interaction_range` on 1.21 and 1.21.1, or a mod or weapon that adds reach): a body 9 blocks away is outlined, held at that distance, and scrolled out to 10 blocks at most; set it back to 3 while holding and the body comes in to 3 blocks
+- [x] Holding a body, scroll the wheel: up brings it closer, down sends it further, from 1 block to your reach, and the hotbar slot never changes; let go and the wheel changes slots again
+- [x] Holding a body, press F5 for third person (both views) and turn quickly: the outline stays on the body all the time it is held, also when the body lags behind the turn
+- [x] Holding a body, press the right mouse button: the body is let go and shoved; your arm swings in first and third person, and a second player on a server (any server, the mod is only needed on your side) sees your arm swing
+- [x] Body Interactions Guide off: no key caps, the outline still shows and holding still works
+- [x] An old `config/ragdolldeaths.json` from 1.2.1 with `"handleBodies": false`: Body Interactions comes up off, and the file is saved with `"bodyInteractions": false`
+- [x] Hold the left mouse button on a body and walk: it hangs in front of you and follows; let go and it drops. Nothing is mined or hit while you hold it
+- [x] Hold a body by its torso, then by a hand and by a foot, and turn on the spot: held by the torso it swings round with you; by a limb it comes along, trailing behind the limb as a body dragged by an arm or a leg does
+- [x] The right mouse button on a body shoves it the way you look; a living mob standing in front of the body is hit, not the body
+- [x] Body Interactions off: no outline, no guide, and the mouse buttons and the scroll wheel hit, use and change slots as usual
 
 **On a server.** Ragdoll Deaths can now be installed on a dedicated server (it does nothing there but turn on Ragdoll Stuff's death bodies).
 - [ ] A dedicated server with Ragdoll Deaths only (Fabric, NeoForge, Forge): it starts without errors, and players with and without the mod can join
@@ -365,14 +365,94 @@ The ragdolls moved into Frostfleee Library Modules, nested inside the Ragdoll De
 
 With Ragdoll Stuff, the bodies its server runs follow only Ragdoll Deaths' settings. Ragdoll Stuff's self-test checks some of this with Ragdoll Deaths installed (a mob Ragdoll Deaths leaves out gets no corpse, one Ragdoll Stuff switched off still does, the guide on a corpse follows Ragdoll Deaths' switch, a corpse's parts meet at their joints).
 
-- [ ] Ragdoll Deaths and Ragdoll Stuff, single player, Knees and Elbows on: a zombie killed with a sword falls with its legs bending at the knees and no gap between the legs and the torso; off: whole legs, no gap either
-- [ ] Same, a skeleton killed with a sword: it falls whole and comes apart where it lands; hit with a Knockback II sword: it shatters at once
-- [ ] Same, Hit Strength at 0: a killed zombie only slumps; Explosion Strength at 2: TNT throws bodies about twice as far
-- [ ] Same, Body Lifetime 1 s: bodies go after a second; Max Active Ragdolls 4 and ten kills: at most four bodies
-- [ ] Same, Push Bodies off: walking into a body does not move it; Body Interactions off: a body cannot be held or pushed (a living ragdoll still can, by Ragdoll Stuff's own switch)
-- [ ] Dedicated server with both mods: `config/ragdolldeaths.json` appears on its first start; `bodyLifetimeTicks` 40 and a restart: corpses go after two seconds
-- [ ] Ragdoll Stuff 1.0.0 with Ragdoll Deaths 1.2.2-beta: the game refuses to start and asks for Ragdoll Deaths 1.2.2
-- [ ] Knees and Elbows on, Physics Quality Low (two substeps, as when the game is busy): ten zombies dropped from 4 blocks; none comes to rest with a knee or an elbow bent far past its stop or the wrong way
+- [x] Ragdoll Deaths and Ragdoll Stuff, single player, Knees and Elbows on: a zombie killed with a sword falls with its legs bending at the knees and no gap between the legs and the torso; off: whole legs, no gap either
+- [x] Same, a skeleton killed with a sword: it falls whole and comes apart where it lands; hit with a Knockback II sword: it shatters at once
+- [x] Same, Hit Strength at 0: a killed zombie only slumps; Explosion Strength at 2: TNT throws bodies about twice as far
+- [x] Same, Body Lifetime 1 s: bodies go after a second; Max Active Ragdolls 4 and ten kills: at most four bodies
+- [x] Same, Push Bodies off: walking into a body does not move it; Body Interactions off: a body cannot be held or pushed (a living ragdoll still can, by Ragdoll Stuff's own switch)
+- [x] Dedicated server with both mods: `config/ragdolldeaths.json` appears on its first start; `bodyLifetimeTicks` 40 and a restart: corpses go after two seconds
+- [x] Ragdoll Stuff 1.0.0 with Ragdoll Deaths 1.2.2-beta: the game refuses to start and asks for Ragdoll Deaths 1.2.2
+- [x] Knees and Elbows on, Physics Quality Low (two substeps, as when the game is busy): ten zombies dropped from 4 blocks; none comes to rest with a knee or an elbow bent far past its stop or the wrong way
+
+## 23. New in 1.2.3
+
+Resource packs made for Entity Model Features (GitHub issue 9). `EMF=1 ./selftest-all.sh fabric 26.2-26.3` runs the self-test with EMF, ETF, Fresh Animations and AL's packs, and checks that every part of every pack-model body draws something where its physics is (a problem such as `pig right_front_leg drawn ... from its body` or `creeper head draws nothing` fails it). It does not look at the pictures:
+
+- [ ] With Fresh Animations (and EMF, ETF) on Fabric 26.3: kill a creeper, a pig, a cow, a wolf, a horse, a villager and an enderman. Each body falls in one piece looking like the pack's model: legs below the body, never inside it; the head moves as the head, not stuck to the body
+- [ ] A Fresh Animations spider falls as one stiff piece with its legs on (its legs are not simulated with this pack)
+- [ ] Kill a few cows with Fresh Animations: each lies flat on its side or its belly and goes still, never propped up on its legs and twitching
+- [ ] With AL's Spiders: a spider named Crab and one named Scorpion (name tags) each fall with the body drawn where it lies, the scorpion's stinger moving with its tail
+- [ ] A Fresh Animations blaze comes apart into its head and twelve rods, each held, outlined and gone in a puff on its own, each rod lying where it is drawn; a skeleton's arrows stay in its quiver
+- [ ] A saddled pig with Fresh Animations: the saddle stays on its body
+- [ ] GitHub issue 7: with VulkanMod and Fresh Animations on Fabric 26.1.2, bodies do not flicker
+
+  Checked by the gate too, not proven by it: `VULKAN=1 EMF=1 ./selftest-all.sh fabric 26.1.x` runs VulkanMod (downloaded
+  by `selftest-vulkan.py`) with Fresh Animations, windowed on the second monitor (`test-window-guard.ps1 -SecondMonitor`,
+  never focused). After the result it lays five bodies in front of the camera, freezes the world, and holds still for
+  three seconds while `test-screen-capture.ps1` takes the desktop; `selftest-flicker.py` fails the run if a body shows
+  on some frames and not others (over 0.5% of the screen). Every run also fails if a body in plain view goes undrawn in
+  more than 1% of its frames. On 2026-12-11 neither found any flicker (VulkanMod 0.6.8, EMF 3.3.16, ETF 7.2.9, Fresh
+  Animations 1.11.2): the report was not reproduced, so this hand check stays.
+
+- [ ] 26.1 and later: fly fast through new land for a few minutes (Elytra, or spectator mode at high speed); the game
+  never crashes with "moonPhase" is null. That is a bug in Minecraft itself (a value read twice while the server clears
+  it), which crashed the self-test once on Fabric 26.1.2; the mod now reads it once (`EnvironmentAttributeSafeReadMixin`),
+  and the self-test fails where the game has the class but the guard never ran.
+
+Texture variants (GitHub issue 11). AL's Zombies, in the same run, gives zombies OptiFine random textures (`optifine/mob/zombie/zombie2.png` to `zombie45.png`) that ETF shows. The self-test needs at least one body showing a variant, and every such body painted from it (`texture variants (Entity Texture Features): bodies painted from their variant [...]` in the log); a body drawn with the game's texture instead is a problem.
+
+- [ ] With ETF and AL's Zombies on Fabric 26.3: hit a zombie that wears one of the pack's skins until it bleeds, then kill it. It keeps the same skin, bloody, alive and as a body
+- [ ] The same with a skeleton (no blood): its skin stays as it was
+
+The red death tint on layers (GitHub issue 10). On 1.21 and 1.21.1 every layer of a mob asks for the tint itself; the self-test needs the villager's body to have it taken off more than once a draw (its model and its clothes; `red tint taken off, most draws of one body by kind` in the log).
+
+- [ ] NeoForge 1.21.1, Hide Death Tint on: kill a villager, a sheep and a horse with markings. None of the bodies is red, clothes, wool and markings included
+
+Dismemberment. The self-test kills a zombie and a cow with it on (above the build limit, at step 313) and needs each to lose five parts (`dismemberment cuts off heads and limbs`), every cut bleeding. It does not look at them:
+
+- [ ] Turn on Dismemberment and Blood, kill a zombie, a cow, a spider and a player: the head, arms and legs fall off and lie loose, blood sprays from each cut and drips from both sides, and the parts stay until the body goes
+- [ ] With Knees and Elbows on too, a whole limb comes off in one piece and does not bend (Knees and Elbows has no effect with Dismemberment; the self-test needs no hinges on the cut zombie and cow)
+- [ ] Hold a cut-off arm, a skeleton's bone, a blaze rod and a breeze piece with Body Interactions, swing round, then push one: no other part moves
+- [ ] Dismemberment on, kill a zombie, carry its torso 20 blocks away, walk back: the head, arms and legs can each be held, carried and pushed. The same with a skeleton, a blaze and a breeze (Dismemberment on or off). The self-test does this with every piece (`loose parts each a thing of their own`)
+- [ ] Looking at or holding one loose part outlines only that part; a whole body (Dismemberment off, a zombie) is still outlined whole
+- [ ] When such a body's time is up, every part goes in a puff of its own, small ones at the arms and legs; one bone thrown into lava sinks and goes alone
+- [ ] Look at one loose part with the rest of the body behind you (1.21.9 and later): no outlines float in the sky
+- [ ] The limbs that came off flop and come to rest within a second; none spins, whips at its knee or elbow, or rolls away
+- [ ] Bodies falling about 60 blocks onto stone and a hillside: no arm, leg or head is seen inside the ground as they land
+- [ ] A skeleton, a snow golem and a blaze still come apart their own way
+- [ ] Dismemberment off: nothing comes off
+- [ ] With Ragdoll Stuff on a server with Ragdoll Deaths' Dismemberment on: a corpse loses its limbs for every player, and a player with Blood on sees the cuts bleed
+
+Blood on repeated limbs. A cow's four legs (and a spider's eight) share one patch of the texture, so blood on one leg used to show on all of them. The self-test needs the cut cow's legs each to have their own skin, bleeding their own way (`each repeated limb has its own blood`). It does not look at them:
+
+- [ ] Blood on: kill a cow, a spider, a horse and a wolf; each leg has its own splotches, not the same ones on every leg
+- [ ] A cow that dies with one leg in lava: only that leg is burnt
+- [ ] Nothing else changed: living cows and spiders look normal next to the bodies, a dead spider's eyes stay on its head, a dead villager's clothes and a horse's markings sit right, and a charged creeper's swirl still covers it
+- [ ] With Knees and Elbows on too, and on a 1.21.1 and a 1.21.4 jar
+- [ ] With Fresh Animations on Fabric 26.3: a dead cow's and a horse's legs each have their own splotches too, and the pack's models still look right
+
+The 1.2.2 leftovers. The self-test checks the knee zombie's knees every tick from its death (the landing too), its piston pushes and its 20-body kill. By hand:
+
+- [ ] Knees and Elbows on: drop zombies and players from 4 to 10 blocks; no knee or elbow bends backwards or past its stop as they land
+- [ ] Kill 60 mobs at once: no body vanishes before its Body Lifetime (or before Max Active Ragdolls makes room), and the game stays smooth
+- [ ] Pistons firing into bodies: each body is pushed clear, none is left stuck in the piston's head
+
+Fabric API inside the Fabric and Quilt jars, the modules made for each game version (the library's `nested-fabric-api.gradle`). The Quilt runs of the self-test have no Fabric API or Mod Menu, only the modules the jar carries for that game version, on the newest (`./selftest-all.sh quilt`) and the oldest (`EDGES=1 ./selftest-all.sh quilt edge`) version of each group; they need the mod's own translations loaded (`own translations loaded`) and blood drawn.
+
+- [ ] Each Fabric and each Quilt release jar alone in a fresh `mods` folder, no Fabric API: the game starts, the settings (with Mod Menu added) show their names, not keys, and a killed zombie bleeds drops and stains
+- [ ] The same on the oldest game version each jar covers (1.21, 1.21.2, 1.21.5, 1.21.9, 26.1, 26.2)
+- [ ] With the newest Fabric API for that game version next to it, on Fabric and on Quilt: the same, and the log shows no module refused or loaded twice
+- [ ] Quilt 1.21 with the Quilted Fabric API (11.0.0-alpha.3) next to it: the game starts and bodies bleed
+
+Burning bodies. The self-test's corpse fire check (`corpses burn until water and catch fire`) needs a pig that died burning put out by water, a cow lit by fire, a sheep by lava, and the player's own body burning after dying on fire. By hand:
+
+- [ ] Kill a zombie with Fire Aspect: its body keeps burning; push it into water: the flames go out with a hiss
+- [ ] Rain on a burning body puts it out; a body pushed into lava or into fire catches fire
+- [ ] Die burning: your own body keeps burning while you watch it
+
+Bodies hit hard (`PhysicsWorld.projectSwing`). `BlastSettleTest` throws 600 lying zombies, cows and skeletons each with a blast: no zombie or cow may end with a limb folded past its stop. The self-test fails when one body keeps shaking, or on more than eight jolts in a game (limbs of one body jolting in one tick, as on landing, count once), and its result says how many there were. By hand:
+
+- [ ] Blow up lying zombies, skeletons and cows with TNT, ten or more at a time, several times: every body goes still within a few seconds, no leg stays folded through its body, and none jumps or climbs a wall as a leg swings back out (a whole skeleton balanced on its head may still swing a leg now and then)
 
 ## Reporting
 

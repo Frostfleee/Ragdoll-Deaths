@@ -46,12 +46,25 @@ if (project.hasProperty('visualTests')) {
 
 // ./gradlew -p legacy runClient starts the game with the mod, for checking it loads; Mixin lists what it changes.
 loom {
+	// A Quilt build compiles against all of Fabric API, but its runs have only the modules the library carries for that
+	// game version (see the library's nested-fabric-api.gradle). Loom would build the interfaces Fabric API adds to the
+	// game's classes, and on 26.x its transitive class tweakers, into the game itself, naming classes older modules
+	// lack; a real game only has what its modules add.
+	if (loader == 'quilt') {
+		interfaceInjection {
+			enableDependencyInterfaceInjection = false
+		}
+	}
 	runs {
 		client {
 			vmArg '-Dmixin.debug.verbose=true'
 			// -Pselftest makes the game create a world, kill some mobs and the player, log SELFTEST lines and quit (see SelfTest).
 			if (project.hasProperty('selftest')) {
 				vmArg '-Dfrostfleeelib.selftest=true'
+			}
+			// -Pflickerwatch: the self-test holds a still view for the screen capture (selftest.sh, VULKAN or SECOND_MONITOR).
+			if (project.hasProperty('flickerwatch')) {
+				vmArg '-Dfrostfleeelib.flickerwatch=true'
 			}
 			if (project.hasProperty('quiltRun')) {
 				// Quilt reads its own names for Loom's development flags; without them it loads no mods from the classpath.
@@ -101,8 +114,21 @@ dependencies {
 	} else {
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	}
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	modImplementation files(libraryCompileJar)
+	// Players need no Fabric API: the library carries the modules both mods use (see its nested-fabric-api.gradle). A
+	// Quilt run (-PquiltRun) has only those, from inside the library's jar, not Fabric API or Mod Menu, like a player
+	// with neither; a Fabric run has all of Fabric API.
+	if (loader == 'quilt') {
+		modCompileOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	} else {
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	}
+	if (loader == 'quilt') {
+		// A Quilt run loads the library's own Quilt jar from its mods folder (selftest.sh), with the Fabric API modules
+		// nested in it: mapped for a development run, as a dependency here, it would lose them.
+		modCompileOnly files(libraryCompileJar)
+	} else {
+		modImplementation files(libraryCompileJar)
+	}
 	modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") {
 		transitive = false
 	}

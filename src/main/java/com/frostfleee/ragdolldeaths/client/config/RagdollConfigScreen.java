@@ -63,6 +63,7 @@ public final class RagdollConfigScreen extends OptionsSubScreen {
 				toggle("physicsRagdolls", c.physicsRagdolls, v -> c.physicsRagdolls = v),
 				quality(c),
 				toggle("kneesAndElbows", c.kneesAndElbows, v -> c.kneesAndElbows = v),
+				toggle("dismemberment", c.dismemberment, v -> c.dismemberment = v),
 				toggle("impactSounds", c.impactSounds, v -> c.impactSounds = v),
 				toggle("impactParticles", c.impactParticles, v -> c.impactParticles = v),
 				toggle("pushBodies", c.pushBodies, v -> c.pushBodies = v),

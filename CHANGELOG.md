@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.3
+
+### New
+- **Nothing extra to install on Quilt.** The Quilt jar now carries the parts of Fabric API it uses, as the Fabric jar does, so the Quilted Fabric API is no longer needed (it was never made for 1.21.1 or later anyway). A Fabric API you have is still used instead when it is newer.
+- **Dismemberment** (Physics settings, off by default). At every death the head, arms and legs come off the body where they meet it and lie loose until the body goes. With Blood on, the cuts spray blood and drip for a few seconds, and each part that came off is bloody. Skeletons, snow golems, blazes and breezes come apart their own way, as before. Limbs come off in one piece: while Dismemberment is on, Knees and Elbows has no effect. On a server with Ragdoll Stuff, the corpses its server runs follow the server's Dismemberment setting, so every player sees the same parts come off. A limb that came off flops and comes to rest; it does not whip round or roll away.
+
+- **Burning bodies.** A mob or player that dies burning keeps burning on the ground until water, rain or powder snow puts the flames out, with a hiss. A body that rolls into lava or onto fire catches fire, as a living mob does. Your own body keeps the flames you died in.
+
+### Fixed
+- **Parts that came off a body still moved together.** Holding or pushing one of a skeleton's bones, a blaze's rods, a breeze's pieces or a limb cut off by Dismemberment nudged all the others along with it. Each part now lies on its own.
+- **Parts that came off a body still counted as one body.** With the torso carried away, the parts left behind could no longer be held or moved, and could stop being drawn. Each part is now a thing of its own: it can be held, pushed and carried wherever the others are, only the part you look at or hold is outlined, it sinks in lava alone, and when its time is up every part goes in its own puff of smoke (before, only the torso did). This goes for limbs cut off by Dismemberment, and always for skeletons, blazes, breezes and snow golems.
+- **A blaze with Fresh Animations never came apart.** It fell as one lump two blocks wide. Its head and twelve rods now come apart as they do without the pack, and the arrows in that pack's skeleton quiver stay in the quiver instead of falling out.
+- **Outlines of a body's parts floated in the sky.** While you looked at one part of a body that came apart, the parts lying behind you were outlined in the air in front of you (1.21.9 and later). Only what is in front of you is outlined now.
+- **After a long fall, an arm or leg could sink into the ground** for a moment when the body landed, sometimes a few ticks long. Parts now stay out of the ground.
+- **Knees and elbows bent past their stops when a body landed hard** (with Knees and Elbows on), for a moment up to 22 degrees, and much more when the game was busy. They now hold.
+- **A body thrown by an explosion could lie there twitching.** A hard blow now and then folded a leg right up through the body, where it got stuck and kept jerking. Skeletons did it most. Such a leg now swings back out, and the body comes to rest.
+- **Bodies were let go early when the physics was busy.** In a big crowd the oldest bodies vanished before their time. Now a busy game only makes the physics lighter. Max Active Ragdolls and Body Lifetime decide how many bodies lie at once.
+- **A piston sometimes barely moved a body.** A body could be left inside the block where the piston's head ended up. It is now moved out in front of it.
+- **Blood on one leg showed on all of them.** A cow's four legs, a spider's eight and other repeated parts share one patch of the mob's texture, so blood (and lava burns) on one appeared on every one. Each now has its own. The same goes for the bodies a Ragdoll Stuff server runs. Armor still burns the same on both legs.
+- **Bodies with Fresh Animations and other Entity Model Features packs came apart wrongly** (GitHub issue 9). A creeper's torso lay a block away from its legs, a pig's, a cow's or a wolf's legs were drawn inside its body, and a creeper's or a pig's head stayed stuck to the body while its weight rolled about unseen. Such packs put their models together in their own animations, which stop while a mob is a body, so the bodies were drawn in the pack's raw pose. Now a body is built from the pack's pose and keeps it, each part is shaped like what the pack draws, and a head the pack draws inside the body moves as the head. A limb the pack draws where no part can be matched to it (Fresh Animations' spider legs) stays with the part it is drawn in. With such a pack, limbs stay straight: Knees and Elbows does not bend them.
+- **Mobs with a resource pack's texture variant turned back into the plain mob when hurt or killed** (GitHub issue 11). With Entity Texture Features (or OptiFine) and a pack that gives mobs random textures, a zombie showing the pack's `zombie4` skin got the game's own zombie skin as soon as it bled, and kept it as a body. Blood and lava burns are now painted on the variant the mob shows.
+- **Some bodies stayed red after death** (GitHub issue 10, 1.21 and 1.21.1). With Hide Death Tint on, a villager's body lay red in its clothes, and so did a sheep's wool, a horse's markings and other mods' layers drawn on a body. Only the mob's own model lost the tint; every layer does now.
+- **A rare crash while new land was made** (26.1 and later). It is a bug in Minecraft itself ("moonPhase" is null), which the mod now guards against: the game read a value twice that it clears every tick, and new land getting its first mobs could catch it cleared.
+- **Without Fabric API, blood had no drops or stains and the settings showed raw names** (Fabric, since 1.2.2). The jar lacked the part of Fabric API that loads a mod's own textures and translations; it carries it now. Each part it carries is also now the one made for your game version: one made for the newest version a jar covers could break on the older ones, and even replaced the Fabric API you had there.
+
 ## 1.2.2
 
 The release of 1.2.2-beta, with these on top:

@@ -79,6 +79,21 @@ if [ "$quick" != "--quick" ]; then
 	python -I release-check.py results "$work/all.txt" "$work/edge.txt" 2>&1 | tee -a "$report"
 	[ "${PIPESTATUS[0]}" = 0 ] || fail "the in-game self-test (above)"
 
+	# Resource packs made for Entity Model Features (Fresh Animations and AL's packs) on Fabric 26.3: every body drawn
+	# where its physics is (GitHub issue 9 got past every gate before this ran).
+	step "In-game self-test with Fresh Animations (Entity Model Features), Fabric 26.2-26.3"
+	EMF=1 ./selftest-all.sh fabric 26.2-26.3 2>&1 | sed -E 's/mobs without a body \[\], problems \[\], //' > "$work/emf.txt"
+	cut -c1-400 "$work/emf.txt" | tee -a "$report"
+	grep -q "^fabric 26.2-26.3: RESULT PASS" "$work/emf.txt" || fail "the self-test with Fresh Animations (above)"
+
+	# VulkanMod (Fabric only, 26.1.x the newest it has) with Fresh Animations, on the second monitor (VulkanMod may not
+	# draw a hidden window): the screen during the flicker watch holds steady (GitHub
+	# issue 7: bodies flickered). Its frames come from the desktop: the game's own screenshots miss VulkanMod's picture.
+	step "In-game self-test with VulkanMod and Fresh Animations, Fabric 26.1.x, on the second monitor"
+	VULKAN=1 EMF=1 ./selftest-all.sh fabric 26.1.x 2>&1 | sed -E 's/mobs without a body \[\], problems \[\], //' > "$work/vulkan.txt"
+	cut -c1-400 "$work/vulkan.txt" | tee -a "$report"
+	grep "^fabric 26.1.x: RESULT PASS" "$work/vulkan.txt" | grep -q "screen steady" || fail "the self-test with VulkanMod (above)"
+
 	if [ ${#failed[@]} -eq 0 ]; then
 		step "Release jars"
 		./gradlew --stop > /dev/null 2>&1

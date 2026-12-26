@@ -1,0 +1,47 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "ragdolldeaths"
+version = "${version}"
+displayName = "Ragdoll Deaths"
+authors = "Frostfleee"
+logoFile = "assets/ragdolldeaths/icon.png"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''
+Dead mobs become real physics ragdolls, thrown by the blow that killed them: they tumble down stairs, slump against walls, float in water and burn where lava touched them. Client-side and purely visual; on a server it only turns on Ragdoll Stuff's death bodies.
+'''
+
+[[dependencies.ragdolldeaths]]
+modId = "neoforge"
+mandatory = true
+type = "required"
+versionRange = "[1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.ragdolldeaths]]
+modId = "minecraft"
+mandatory = true
+type = "required"
+versionRange = "${minecraftRange}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.ragdolldeaths]]
+modId = "frostfleeelib"
+mandatory = true
+type = "required"
+versionRange = "[${libraryVersion},)"
+ordering = "AFTER"
+side = "CLIENT"
+
+# Ragdoll Stuff is optional; an older one than 1.0.2 cannot use the copy of the library this mod carries.
+[[dependencies.ragdolldeaths]]
+modId = "ragdollstuff"
+mandatory = false
+type = "optional"
+versionRange = "[1.0.2,)"
+ordering = "NONE"
+side = "BOTH"

@@ -92,7 +92,7 @@ public class RagdollVisualTest implements FabricClientGameTest {
 			}
 			if (runs.test("settings")) {
 				// The settings screen as a player opens it, to check the options are there and read well.
-				var settings = context.computeOnClient(client -> new com.frostfleee.ragdolldeaths.client.config.RagdollConfigScreen(null));
+				var settings = context.computeOnClient(client -> new com.frostfleee.lib.client.RagdollSettings(null));
 				context.runOnClient(client -> com.frostfleee.lib.client.Compat.setScreen(settings));
 				context.waitTicks(5);
 				// One shot per page of the list, so every option is in some shot.

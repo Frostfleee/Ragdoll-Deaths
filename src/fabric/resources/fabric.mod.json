@@ -29,6 +29,9 @@
 		"java": ">=25",
 		"frostfleeelib": ">=${libraryVersion}"
 	},
+	"breaks": {
+		"ragdollstuff": "<1.0.2"
+	},
 	"suggests": {
 		"modmenu": "*"
 	}

@@ -9,6 +9,9 @@ plugins {
 // Run it with ./gradlew -p legacy build -Pminecraft_version=... -Pcompat=... -Plibrary_jar=... from the project root.
 def src = rootDir.toPath().resolve('../src').normalize().toFile()
 def compat = project.compat
+// 1.20.x, whose jar is built for Java 17, the oldest any of those versions runs on.
+def before121 = compat.startsWith('mc1_20')
+def javaRelease = before121 ? 17 : 21
 def loader = project.findProperty('loader') ?: 'fabric'
 def libraryJar = file(project.library_jar)
 // The game here is mapped while building, which only works for a jar in Fabric's format: a Quilt build compiles against
@@ -154,21 +157,21 @@ processResources {
 	filesMatching(["fabric.mod.json", "quilt.mod.json"]) {
 		expand props
 		// 1.21.x runs on Java 21.
-		filter { it.replace('">=25"', '">=21"') }
+		filter { it.replace('">=25"', "\">=$javaRelease\"") }
 		// The jar is mapped to Fabric's intermediary names; Quilt assumes its own hashed names unless told, and refuses it.
 		filter { it.replace('"group": "com.frostfleee",', '"group": "com.frostfleee", "intermediate_mappings": "net.fabricmc:intermediary",') }
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+	it.options.release = javaRelease
 	it.options.encoding = 'UTF-8'
 }
 
 java {
 	toolchain.languageVersion = JavaLanguageVersion.of(21)
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.toVersion(javaRelease)
+	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
 
 jar {

@@ -3,7 +3,7 @@
 <h1 align="center">Ragdoll Deaths</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Minecraft-1.21--26.3-62b47a" alt="Minecraft 1.21-26.3">
+  <img src="https://img.shields.io/badge/Minecraft-1.20--26.4-62b47a" alt="Minecraft 1.20-26.4">
   <img src="https://img.shields.io/badge/loaders-Fabric%20%7C%20Quilt%20%7C%20NeoForge%20%7C%20Forge-4a7bbf" alt="Fabric, Quilt, NeoForge, Forge">
   <img src="https://img.shields.io/badge/side-client-8a8a8a" alt="Client-side">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
@@ -15,15 +15,15 @@ A small, client-side visual mod. When a mob dies, its body becomes a real physic
 
 | | |
 |---|---|
-| Minecraft | Java Edition **1.21 to 1.21.11** and **26.1 to 26.3** (Forge: every version that has a Forge release) |
+| Minecraft | Java Edition **1.20 to 1.20.6**, **1.21 to 1.21.11** and **26.1 to 26.4.1** (Quilt up to 26.3; NeoForge from 1.20.1; Forge: every version that has a Forge release) |
 | Loader | **Fabric** 0.18.0+, **Quilt** 0.30.1+, **NeoForge** or **Forge** |
 | Required mod | None: on Fabric and Quilt the parts of Fabric API it uses are inside the jar |
 | Optional | **Mod Menu** on Fabric and Quilt, for the in-game settings screen |
-| Java | 21 for 1.21.x, 25 for 26.x |
+| Java | 17 for 1.20 to 1.20.4, 21 for 1.20.5 to 1.21.11, 25 for 26.x |
 
 ## Installation
 
-Pick the jar for your loader and game version, for example `Ragdoll Deaths v1.2.3 - NeoForge 26.2-26.3.jar` or `Ragdoll Deaths v1.2.3 - Fabric 1.21.5-1.21.8.jar`, and put it in your `mods` folder. No Fabric API or Quilted Fabric API is needed: the Fabric and Quilt jars carry the parts of Fabric API they use, made for each game version, and a Fabric API you have anyway is used instead when it is newer. Add Mod Menu on Fabric or Quilt if you want the settings screen. The ragdolls themselves are in Frostfleee Library Modules, which comes inside the jar: nothing else to install. NeoForge and Forge have the settings screen built in, under *Mods → Ragdoll Deaths → Config*.
+There are three jars for each loader: 1.20.x, 1.21.x and 26.x. Pick the one for your loader and game version, for example `Ragdoll Deaths v1.2.4 - NeoForge 26.x.jar` or `Ragdoll Deaths v1.2.4 - Fabric 1.20.x.jar`, and put it in your `mods` folder. No Fabric API or Quilted Fabric API is needed: the Fabric and Quilt jars carry the parts of Fabric API they use, made for each game version, and a Fabric API you have anyway is used instead when it is newer. Add Mod Menu on Fabric or Quilt if you want the settings screen. The ragdolls themselves are in Frostfleee Library Modules, which comes inside the jar: nothing else to install. NeoForge and Forge have the settings screen built in, under *Mods → Ragdoll Deaths → Config*.
 
 The mod is **client-side**. Servers don't need it: in multiplayer, each player who installs it sees the ragdolls on their own screen. It can be installed on a server too, where it does nothing but turn on [Ragdoll Stuff](../Ragdoll%20Stuff)'s death bodies (Ragdoll Stuff makes dead mobs into bodies only with Ragdoll Deaths installed alongside it); no rendering code ever loads server-side.
 
@@ -35,19 +35,19 @@ From 1.1.0 a dead mob is a set of rigid parts joined at its joints, simulated on
 - **Real contact.** Bodies land on stairs, slabs and fences, slump against walls, pile on each other, slide on ice, bounce on slime, hang in cobwebs and sink into powder snow.
 - **Fall reflexes.** Arms are thrown out in a forward fall and the chin tucks in a backward one, and a body that has landed twitches a little, less and less (Leg Kicks). Apart from that a body is limp from the moment it dies.
 - **Lying bodies react to the world.** An explosion or a wind charge near a body that already lies there throws it, and a piston pushes it along. Arms and legs never pass through each other, and an elytra on the back has a shape of its own, so its wings stop at the ground and walls.
-- **Hold and push bodies (1.2.2).** Look at a body within reach: a thin white outline shows around it, with "LMB - Hold" and "RMB - Push" under the crosshair. Hold the left mouse button to hold it (it hangs in front of you and swings round with you as you walk and turn; let go to drop it), press the right one to shove it. Only you see it move.
+- **Hold and push bodies (1.2.2).** Look at a body within reach: a thin white outline shows around it, with "LMB - Hold" and "RMB - Push" under the crosshair. Hold the left mouse button to hold it (it hangs in front of you and swings round with you as you walk and turn; let go to drop it), press the right one to shove it. Only you see it move. While you are fighting, your clicks go through bodies to the mobs; stop swinging for a moment to hold or push one (Fight Through Bodies, on by default).
 - **Water and lava.** Bodies float and are carried along by currents; soul sand bubble columns lift them fast and magma ones pull them down. Lava burns black exactly the pixels that touched it, on the skin, on a mob's second skin (a horse's markings, a villager's clothes, a sheep's wool) and on armor, horse armor and carpets too; a held item burns black with the hand that held it in the lava. Netherite and anything else that does not burn in lava keeps its look.
 - **Special mobs.** Skeletons always come apart: at once from a hard blow, where they land after a gentle death, and on their own after 1.5 seconds when they never land (in the void, in deep water). A snow golem's pumpkin rolls off, blaze and breeze rods drop free, spiders flip and curl.
 - **Riders.** A rider that dies on a living mount (a skeleton horseman, a spider or chicken jockey, a pillager on a ravager, a player on a horse) is a physics body too: it leaves the seat with its mount's momentum, pushed away from the blow, and tumbles to the ground. A mob seated in a **boat** or a **minecart** gets a body too, and slumps out of the seat with the vehicle's momentum.
 - **Elytra and swallowed blocks.** An elytra stays on the back of the body that wore it and turns with it, and the block a sulfur cube has swallowed turns and falls with the cube.
 - **Mannequins** get a body like a player's.
 - **Pushing bodies.** Walk into a body and it slides along in front of you; living mobs push bodies too. It only goes one way: nothing about how players or mobs move changes.
-- **Stuck arrows.** Arrows that hit a mob stay in its dead body, as they do on players, and follow the part they are in. A second setting, off by default, shows them on living mobs too.
+- **Stuck arrows.** Arrows that hit a mob stay in its dead body, as they do on players, and follow the part they are in. A second setting, off by default, shows them on living mobs too. With Arrow Sync each one sits exactly where it hit.
 - **Knees and elbows (off by default).** Limbs bend in two the way a person's do, up to 89 degrees, hinged at the front of the knee and the back of the elbow. No effect while Dismemberment is on.
 - **Dismemberment (off by default).** At every death the head, arms and legs come off the body where they meet it, and lie loose until the body goes. With Blood on, the cuts spray and drip blood. Skeletons, snow golems, blazes and breezes still come apart their own way. Every part that came off is a thing of its own: only the part you look at is outlined, holding or pushing one moves no other, however far apart they are, and each goes in its own puff of smoke. On a server with Ragdoll Stuff, the corpses its server runs lose their limbs by the server's setting, the same for every player.
 - **Burning bodies.** A mob or player that dies burning keeps burning on the ground until water, rain or powder snow puts it out, and a body that rolls into lava or fire catches fire.
 - **Sounds.** Thuds, splashes and bone clatter, heard only by you.
-- **Blood (off by default).** Drops and a fine red mist from where the killing blow struck, drips while the body is fresh, and a splatter on a hard landing. Drops leave small stains where they land, a pool spreads under a body once it lies still, and stains fade away after about half a minute. Dead bodies have blood on their skin around the wound, and living mobs that are hurt show more blood the more they are hurt. Bones, golems, slimes, blazes, breezes, shulkers, allays, vexes and mannequins never bleed, and nothing bleeds in lava. It is all drawn only on your screen.
+- **Blood (off by default).** Drops and a fine red mist from where the killing blow struck, drips while the body is fresh, and a splatter on a hard landing. Drops leave small stains where they land, on the ground or a wall, which fold over the edges of blocks and go when their block is broken, a pool spreads under a body once it lies still, and stains fade away after about half a minute. Dead bodies have blood on their skin around the wound, and living mobs that are hurt show more blood the more they are hurt. Bones, golems, slimes, blazes, breezes, shulkers, allays, vexes and mannequins never bleed, and nothing bleeds in lava. It is all drawn only on your screen.
 
 Turn **Physics Bodies** off in the settings to get the hand-made animations of 1.0 back. The sections below describe those animations; with physics on they are not used.
 
@@ -140,7 +140,9 @@ These keep the plain vanilla death: the **Ender Dragon** and **Wither** (scripte
 
 ## Configuration
 
-On NeoForge and Forge, or on Fabric and Quilt with **Mod Menu** installed, open *Mods → Ragdoll Deaths → Config* for a settings screen with tooltips and a *Reset to Defaults* button. Changes apply as soon as you press *Done*. Otherwise, edit `config/ragdolldeaths.json`; it's re-read every time you join a world. Invalid values are clamped, and if the file is unreadable the mod logs a warning and uses the defaults.
+On NeoForge and Forge, or on Fabric and Quilt with **Mod Menu** installed, open *Mods → Ragdoll Deaths → Config* for the **Ragdoll Settings** screen, with what each setting does written under it and a *Reset to Defaults* button. Changes apply as soon as you press *Done*. Otherwise, edit `config/ragdolldeaths.json`; it's re-read every time you join a world. Invalid values are clamped, and if the file is unreadable the mod logs a warning and uses the defaults.
+
+The key **Turn Ragdoll Deaths On/Off** does the same as the first setting in the middle of a game: pick a button for it under Ragdoll Deaths in the game's Controls (it has none at first). Every other switch has a key of its own too: pick it with the small button beside the switch, in the Keybinds section, or in the game's Controls.
 
 **General**
 
@@ -152,11 +154,13 @@ On NeoForge and Forge, or on Fabric and Quilt with **Mod Menu** installed, open 
 | `animationSpeed` | `1.0` | With Physics Bodies off: plays every death faster or slower (0.5–2). |
 | `maxRenderDistance` | `64.0` | Deaths farther from the camera use the vanilla death. |
 | `maxActiveRagdolls` | `64` | Max Bodies: the most bodies at once, physics bodies included. When another physics body is needed the oldest one goes; past the cap, deaths use the vanilla death. |
-| `blood` | `false` | Blood: drops, stains on the ground, and blood on dead bodies and on hurt living mobs. |
+| `blood` | `false` | Blood: drops, stains on the ground and walls, and blood on dead bodies and on hurt living mobs. |
 | `dismemberment` | `false` | Dismemberment: at every death the head, arms and legs come off (physics bodies only). |
 | `hideDeathTint` | `true` | Hide the red tint on dying bodies. |
 | `stuckArrows` | `true` | Arrows that hit a mob stay in its dead body. |
 | `stuckArrowsOnLiving` | `false` | Living mobs show their stuck arrows too (needs `stuckArrows`). |
+| `arrowSync` | `true` | Arrows stay exactly where they hit, on the living mob and on its body (needs `stuckArrows`). On a server with Ragdoll Stuff, the server's value is used. |
+| `arrowsNailBodies` | `true` | An arrow that kills a mob close to a wall nails the body there (needs `arrowSync`, and is off without it). On a server with Ragdoll Stuff, the server's value is used. |
 
 Files from 1.2.0 and older may also hold `maxBodies`, `muscleSeconds` and `skeletonsBreak`. They still load; those three are ignored, and dropped the next time the file is written.
 
@@ -199,22 +203,32 @@ Files from 1.2.0 and older may also hold `maxBodies`, `muscleSeconds` and `skele
 | Push Dead Bodies | On | Players and living mobs that walk into a body push it along. The body never pushes back, so moving stays vanilla. |
 | Body Interactions | On | Look at a body: hold the left mouse button to hold it, press the right one to push it, scroll to bring a held body closer or further. Only you see it move. |
 | Body Interactions Guide | On | Shows the controls (LMB Hold, RMB Push, scroll Closer and Further) next to the crosshair while you look at a body or hold one. |
+| Body Interactions Outline | On | Draws a white outline around the body you look at or hold. |
+| Fight Through Bodies | On | While you are fighting, your clicks go through bodies to the mobs behind them. Stop swinging for a moment to hold or push bodies again. |
 | Death Camera | On | While you are dead, the view follows your body's head and slowly circles it. |
 | Death Camera Distance | 3.5 blocks | How far the death camera stays from your body. |
 | Death Camera Rotation | On | Whether the death camera circles your body or holds its angle. |
 | Player Body Until Respawn | On | A player's body stays until they respawn, instead of going after the body lifetime. |
 
-In the Motion section, two more need Physics Bodies on: **Fall Reflexes** (on: arms out in a forward fall, chin tucked in a backward one) and **Explosion Throw** (100%: how hard explosions throw bodies).
+Two more need Physics Bodies on: **Fall Reflexes** (on: arms out in a forward fall, chin tucked in a backward one) and **Explosion Throw** (100%: how hard explosions throw bodies).
 
-The settings screen has two settings to a row, in this order:
+The settings screen has these sections down the side:
 
-| Section | Settings |
-|---|---|
-| General | Ragdoll Deaths, Player Ragdolls, Body Lifetime, Animation Speed, Max Distance, Max Bodies, Hide Death Tint, Blood, Stuck Arrows on Bodies, Stuck Arrows on Living Mobs |
-| Physics | Physics Bodies, Physics Quality, Knees and Elbows, Dismemberment, Impact Sounds, Impact Dust, Push Dead Bodies, Body Interactions, Body Interactions Guide, Death Camera, Death Camera Distance, Death Camera Rotation, Player Body Until Respawn |
-| Motion | Hit Push, Fall Reflexes, Explosion Throw, Bounce, Limb Animation, Leg Kicks |
-| Environment | Water Deaths, Sink in Lava, Fall Impact, Thrown Riders |
-| Always Vanilla Death | the list of entity ids, full width |
+| Heading | Section | Settings |
+|---|---|---|
+| Basics | General | Ragdoll Deaths, Player Ragdolls, Hide Death Tint |
+| | Performance | Physics Quality, Max Bodies, Max Distance, Body Lifetime |
+| | Vanilla Options | a grid of every mob, each moving in its own 3D preview, with a choice of Ragdoll or Vanilla (saved in `excludedEntities`) |
+| Bodies | Physics | Physics Bodies, Knees and Elbows, Hit Push, Explosion Throw, Bounce |
+| | Animation | Animation Speed, Limb Animation, Fall Reflexes, Leg Kicks |
+| | Interactions | Push Dead Bodies, Body Interactions, Body Interactions Guide, Body Interactions Outline, Fight Through Bodies |
+| Looks | Gore | Blood, Dismemberment |
+| | Arrows | Stuck Arrows on Bodies, Stuck Arrows on Living Mobs, Arrow Sync, Arrows Nail Bodies to Walls |
+| | Effects | Impact Sounds, Impact Dust |
+| World | Death Camera | Death Camera, Death Camera Distance, Death Camera Rotation, Player Body Until Respawn |
+| | Environment | Water Deaths, Sink in Lava, Fall Impact, Thrown Riders |
+
+With [Ragdoll Stuff](https://github.com/Frostfleee/Ragdoll-Stuff) installed too, both mods share this screen, whichever one you open it from. Its Player Corpses section comes under Bodies, and its Living Ragdolls section under a heading of its own, Living. Body Interactions, Body Interactions Guide and Fight Through Bodies are one switch each, for dead and living bodies, and each mob in the grid has two choices: Death (Ragdoll or Vanilla) and Alive (Ragdoll or Never). *Reset to Defaults* resets both mods.
 
 The settings screen is in 25 languages: English, Brazilian and European Portuguese, Spanish (Spain, and one Latin American text for Mexico, Argentina, Chile, Uruguay and Venezuela), French, German, Italian, Dutch, Polish, Czech, Russian, Ukrainian, Turkish, Simplified Chinese, Traditional Chinese (Taiwan and Hong Kong), Japanese, Korean, Indonesian and Vietnamese. No native speaker has checked the translations yet.
 
@@ -235,6 +249,7 @@ The settings screen is in 25 languages: English, Brazilian and European Portugue
   - noting where each explosion went off, so TNT throws bodies away from the real blast,
   - moving the camera to your body while you are dead, only with Death Camera on.
 - **Entity Model Features.** With EMF installed (the mod behind Fresh Animations, AL's packs and other "3D mobs" packs), a body keeps its pack's look: EMF's animations pause on a mob while it is a ragdoll, the body keeps the pose the pack's animations give its model, and each limb is shaped like what the pack draws for it. A limb the pack draws inside another part under a name of its own (Fresh Animations' spider legs) moves with that part. Knees and Elbows does not bend a pack's limbs. EMF is optional and never required.
+- **3D Skin Layers.** The raised skin layer stays on players' bodies, and bends with their arms and legs with Knees and Elbows on. The mod is optional and never required.
 - **Entity Texture Features.** A mob that shows one of a pack's random texture variants (ETF, or OptiFine's random textures) keeps it when it bleeds and as a body: blood and lava burns are painted on the variant.
 - **Graceful fallback.** Mobs whose renderer isn't a standard living renderer (for example GeckoLib models) simply keep the vanilla death. If a renderer throws, ragdolls are turned off for that one entity type for the session, with a single log line, and vanilla takes over.
 
@@ -252,7 +267,7 @@ The settings screen is in 25 languages: English, Brazilian and European Portugue
 - **A mod's mob looks wrong:** add its id to `excludedEntities`.
 - **"Disabling ragdolls for … after an error" in the log:** that mob's renderer couldn't handle the transform. It now uses the vanilla death for the rest of the session. Please report it with the log.
 - **Nothing happens:** check that `enabled` is `true`, and the mob isn't farther away than `maxRenderDistance`.
-- **Want the vanilla death for one mob:** add its id to *Always Vanilla Death* (`excludedEntities`).
+- **Want the vanilla death for one mob:** pick *Vanilla* for it under *Vanilla Options* (`excludedEntities`).
 
 ## Building from source
 
@@ -262,11 +277,11 @@ The ragdolls themselves are in **Frostfleee Library Modules** ([its source](http
 ./build-all.sh
 ```
 
-This builds every jar, one per loader and game-version group, into `Desktop/Ragdoll Deaths/Builds/<Loader>/<mod version>/`. `./gradlew build` alone makes the Fabric jar for 26.2–26.3 in `build/libs/`, `./gradlew test` runs the unit tests, and `./gradlew runClient` starts a development client. `./gradlew -p legacy runClient -Pminecraft_version=… -Pcompat=…` does the same for 1.21.x (see `build-all.sh` for the values). `./selftest-all.sh all` checks every jar group in a real world (see TESTING.md).
+This builds every jar, three per loader (1.20.x, 1.21.x and 26.x, each merged from its game-version groups), into `Desktop/Ragdoll Deaths/Builds/<Loader>/<mod version>/`. `./gradlew build` alone makes the Fabric jar for 26.2–26.3 in `build/libs/`, `./gradlew test` runs the unit tests, and `./gradlew runClient` starts a development client. `./gradlew -p legacy runClient -Pminecraft_version=… -Pcompat=…` does the same for 1.20.x and 1.21.x (see `build-all.sh` for the values). `./selftest-all.sh all` checks every jar group in a real world (see TESTING.md).
 
 How the sources are split:
 
 - `src/main`: everything that doesn't depend on the loader or the game version.
 - `src/mc1_21_0`, `src/mc1_21_2`, `src/mc1_21_5`, `src/mc1_21_9`, `src/mc1_21_11`, `src/mc26_1`, `src/mc26_2`: what differs between game versions: `Compat` (calls that moved), `Mobs` (mob classes that moved), `VanillaPoses`, and the mixins whose targets changed. 1.21.2 to 1.21.8 draw a mob straight away instead of submitting it, so their render mixins are different hooks altogether. 1.21 and 1.21.1 have no render states at all: `src/mc1_21_0` carries stand-ins of its own (in `net/minecraft/client/renderer/entity/state`, used only by the mod), filled by `RagdollStates` just before a dying mob is drawn, and `ModelRoots` finds the root part most of its models do not keep.
 - `src/fabric`, `src/quilt`, `src/neoforge`, `src/forge`: each loader's entrypoint and metadata. `src/forge_bus6`, `src/forge_bus7class` and `src/forge_bus7` are Forge's client half for its old event bus (before 1.21.6), the new one (1.21.6 to 1.21.8) and the new one with record events (1.21.9 and later); before 1.21.10 the Forge jar also carries MixinExtras (`-Pbundle_mixinextras`). `src/forgelike_*` holds the ghost-body mixin that NeoForge and Forge use in place of Fabric API's extraction event, and for 1.21 an access transformer.
-- The root Gradle build makes the Fabric and Quilt jars for 26.x; `legacy/` makes them for 1.21.x, whose game files are obfuscated and mapped while building; `neoforge/` and `forge/` are separate Gradle builds over the same sources, for every game version (`-Pjava_version=21` for 1.21.x).
+- The root Gradle build makes the Fabric and Quilt jars for 26.x; `legacy/` makes them for 1.20.x and 1.21.x, whose game files are obfuscated and mapped while building; `neoforge/` and `forge/` are separate Gradle builds over the same sources, for the other game versions (`-Pjava_version=21` for 1.20.x and 1.21.x); `forge-legacy/` is the one for Forge 1.20 to 1.20.4 and NeoForge 1.20.1.

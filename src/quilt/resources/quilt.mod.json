@@ -35,6 +35,12 @@
 				"versions": ">=${libraryVersion}"
 			}
 		],
+		"breaks": [
+			{
+				"id": "ragdollstuff",
+				"versions": "<1.0.2"
+			}
+		],
 		"jars": [
 			"META-INF/jars/frostfleee-library-modules.jar"
 		]

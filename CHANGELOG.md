@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.2.4
+
+### New
+- **A new settings screen.** Twelve sections down the side, each with its icon, under Basics, Bodies, Looks, World and Controls, smooth scrolling, a search box, each setting with what it does written under it, switches, sliders and choice buttons that move, press down and light up smoothly, a mouse cursor that shows what can be clicked, dragged or typed in, the name of every setting you changed in italics with an arrow that puts it back, and a button that resets the section you are in. The same on every loader and game version.
+- **Ragdoll Settings, one screen for both mods.** With Ragdoll Stuff 1.0.2 installed too, opening either mod's settings shows the sections of both. Body Interactions, Body Interactions Guide and Fight Through Bodies are one switch each, which sets both mods, and each mob in the grid has a Death choice and an Alive choice.
+- **Vanilla Options**, in the new settings screen: a grid of every mob in the game and in your mods, each moving in its own 3D preview and looking at your mouse, with two choices, Ragdoll or Vanilla. Mobs from mods are grouped under their mod's name, and the search box finds mobs too. The picks are kept in `excludedEntities`.
+- **Arrow Sync** (Arrows settings, on by default): an arrow stays exactly where it hit, on the living mob (with Stuck Arrows on Living Mobs on) and on its body. A player's arrows stay where they hit too.
+- **Minecraft 26.4 and 26.4.1** on Fabric, NeoForge and Forge.
+- **Minecraft 1.20 to 1.20.6.** Every version on Fabric and Quilt, 1.20.1 to 1.20.6 on NeoForge, and 1.20 to 1.20.4 and 1.20.6 on Forge (there is no Forge for 1.20.5).
+- **Three jars for each loader.** One for 1.20.x, one for 1.21.x and one for 26.x: pick yours by the first part of your game version.
+- **A key that turns the mod on and off.** Pick one under Ragdoll Deaths in the game's Controls (none is set at first). It does the same as the Ragdoll Deaths setting, and the new state shows above the hotbar. With the mod off, bodies still lying can't be held or pushed.
+- **A key for every switch.** The small button beside a switch picks a key that turns it on and off in the middle of a game, and the Keybinds section lists them all. They are Minecraft's own keys: the game's Controls show and change the same ones, under Ragdoll Deaths. None is set at first, a mouse button works too, and Escape takes the key away. A key something else already uses is shown in red, with what uses it.
+- **Fight Through Bodies** (Interactions settings, on by default): while you are fighting, your clicks go through bodies (see below).
+- **Arrows can nail a body to a wall** (GitHub issue 17). An arrow that kills a mob standing close to a wall (up to three quarters of a block behind it) nails it there: the body slides along the arrow's way until it touches the wall, the part that was hit stays put with the arrow through it, and the rest hangs from it and swings, until the block is broken or you take hold of the body. Push Dead Bodies moves what hangs. With Knees and Elbows only the half of the limb that was hit is held, and with Dismemberment only that part stays on the wall. With Physics Bodies on. *Arrows Nail Bodies to Walls* turns it on and off. It needs Arrow Sync: turning Arrow Sync off turns it off, and turning it on turns Arrow Sync on. On a server with Ragdoll Stuff, the server's `ragdolldeaths.json` decides both.
+- **Blood on walls.** Drops that fly into a wall or a ceiling splash there and leave a stain, and an arrow that nails a body leaves one behind it. Stains go when the block they are on is broken.
+- **Blood follows the blocks.** Pools and stains fold over the edge of a block and down its side, and up the side of a higher block next to them. They lie on top of soul sand, mud and thin snow.
+- **Body Interactions Outline.** The outline around the body you look at or hold has its own switch, under Body Interactions Guide. On by default.
+- **Units in words.** Max Bodies and Body Lifetime show "64 bodies" and "5 seconds".
+- **Mobs on the title screen too.** Vanilla Options shows the living mobs when you open the settings from the main menu.
+- **Dead ghasts lose their lift slowly** (GitHub issue 16), like a balloon letting its air out: a ghast hangs a moment, then sinks faster and faster, swaying and rocking from side to side like a falling leaf, and drops only near the end.
+
+### Fixed
+- **Bodies got in the way of a fight** (GitHub issue 14). In a mob grinder or a crowd, a swing at the next mob picked up the body lying in front of it. While you are fighting, your clicks now go through bodies, right click too, and a hostile mob behind a body is hit. Stop swinging for a moment and you can hold and push bodies again.
+- **Players' bodies looked broken with 3D Skin Layers** (GitHub issue 13). With Knees and Elbows on, the raised skin layer stayed straight while the arms and legs inside it bent. It now bends with them.
+- **The game crashed at start-up on Forge 1.21.11 and 26.x** with Ragdoll Deaths installed and no other mod that uses mixins. It now starts.
+- **Mods that make extra client worlds (Sable) on Forge and NeoForge** (GitHub issue 18). Each of those worlds cleared every body lying around, and Ragdoll Deaths ran in the middle of the game's own login to a server. It now waits until you are in the world, as on Fabric.
+- **Bodies thrown back toward the archer** on Forge 1.21.5 to 1.21.11 and Fabric 26.1. There the game shows the killing arrow bouncing back before the body is made; the body now flies the way the arrow was going.
+- **Bodies showed scrambled skins with Sodium.** With blood or lava burns on it, villagers, pillagers and many other mobs fell with the wrong parts of their skin all over the body. With Knees and Elbows on, arms and legs were drawn with the face and hair of the skin.
+
 ## 1.2.3
 
 ### New

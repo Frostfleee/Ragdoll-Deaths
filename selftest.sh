@@ -6,6 +6,8 @@
 #   e.g. ./selftest.sh fabric -Pminecraft_version=1.21.10 -Pcompat=mc1_21_9 ...    (1.21.x Fabric/Quilt use legacy/)
 # EMF=1 runs it with Entity Model Features, Entity Texture Features and resource packs made for them (Fresh Animations,
 # AL's packs) installed in the test game, then takes them out again (see selftest-emf.py).
+# LAYERS=1 does the same with 3D Skin Layers and skins that have a full second layer (see selftest-layers.py), and
+# SODIUM=1 with Sodium (Fabric, Quilt and NeoForge); both together install both.
 set -uo pipefail
 cd "$(dirname "$0")"
 # Python as a plain program. The Microsoft Store's "python" (Python Install Manager) runs it inside an app package,
@@ -68,7 +70,8 @@ if [ -n "${VULKAN:-}" ]; then
 	vulkan_jar=$(python selftest-vulkan.py "$vulkan_game" "$(cygpath -w "$vulkan_cache")" | tr -d '\r') || { echo "SELFTEST RESULT FAIL: no VulkanMod for $vulkan_game"; exit 1; }
 	mkdir -p "$vulkan_run/mods"
 	cp "$vulkan_cache/$vulkan_jar" "$vulkan_run/mods/"
-	# Windowed, for the guard to put it on the second monitor: VulkanMod may not draw a hidden window; every other run stays fullscreen and hidden.
+	# Windowed, for the guard to put it on the second monitor: VulkanMod may not draw a hidden window;
+	# every other run stays fullscreen and hidden.
 	touch "$vulkan_run/options.txt"
 	cp "$vulkan_run/options.txt" "$vulkan_run/options.txt.before-vulkan"
 	sed -i 's/^fullscreen:true/fullscreen:false/' "$vulkan_run/options.txt"
@@ -113,7 +116,9 @@ run_game() {
 		break
 	done
 }
-if [ -n "${EMF:-}" ]; then
+# Their jars are never left in the mods folder: every run takes out any first.
+rm -f {.,legacy}/run/mods/{skinlayers3d,sodium}-*.jar
+if [ -n "${EMF:-}${LAYERS:-}${SODIUM:-}" ]; then
 	case $loader in
 		fabric26|quilt26) run=run; emfloader=fabric ;;
 		fabric|quilt) run=legacy/run; emfloader=fabric ;;
@@ -127,11 +132,16 @@ if [ -n "${EMF:-}" ]; then
 			-Pforge_version=*) [ -z "$game" ] && game=${arg#-Pforge_version=} && game=${game%%-*} ;;
 		esac
 	done
-	cache="$HOME/.ragdolldeaths-selftest/emf-cache"
+	mode=EMF prepare=selftest-emf.py cache="$HOME/.ragdolldeaths-selftest/emf-cache"
+	extra_mods=()
+	if [ -n "${LAYERS:-}${SODIUM:-}" ]; then
+		mode="${LAYERS:+LAYERS}${SODIUM:+SODIUM}" prepare=selftest-layers.py cache="$HOME/.ragdolldeaths-selftest/layers-cache"
+		extra_mods=(${LAYERS:+3dskinlayers} ${SODIUM:+sodium})
+	fi
 	# Exactly the files it chose: the cache keeps older versions too, and two copies of EMF in mods/ is two mods.
-	emf_files=$(python selftest-emf.py "$emfloader" "$game" "$(cygpath -w "$cache")" | tr -d '\r') || { echo "EMF mode: no EMF for $emfloader $game"; exit 1; }
+	emf_files=$(python "$prepare" "$emfloader" "$game" "$(cygpath -w "$cache")" "${extra_mods[@]}" | tr -d '\r') || { echo "$mode mode: nothing to install for $emfloader $game"; exit 1; }
 	mkdir -p "$run/mods" "$run/resourcepacks"
-	rm -f "$run"/mods/entity_model_features-*.jar "$run"/mods/entity_texture_features-*.jar
+	rm -f "$run"/mods/entity_model_features-*.jar "$run"/mods/entity_texture_features-*.jar "$run"/mods/skinlayers3d-*.jar "$run"/mods/sodium-*.jar
 	while read -r kind file; do
 		case $kind in
 			mod) cp "$cache/mods/$file" "$run/mods/" ;;
@@ -144,12 +154,14 @@ if [ -n "${EMF:-}" ]; then
 	packs=$(sed -n 's/^pack //p' <<<"$emf_files" | python -c "import json,sys; print(json.dumps(['file/'+l.strip() for l in sys.stdin if l.strip()]))")
 	grep -v '^resourcePacks:\|^incompatibleResourcePacks:' "$run/options.txt.before-emf" > "$run/options.txt"
 	echo "resourcePacks:[\"vanilla\",${packs#[}" >> "$run/options.txt"
+	# A pack made for this version and listed as incompatible is skipped at the first start (the layered skins always are).
+	[ $mode != EMF ] && packs="[]"
 	echo "incompatibleResourcePacks:$packs" >> "$run/options.txt"
 	# The game only applies newly listed packs from its next start: the first run just registers them.
+	[ $mode = EMF ] && run_game "$log"
 	run_game "$log"
-	run_game "$log"
-	echo "EMF mode: $(grep -a 'Reloading ResourceManager' "$log" | head -1 | tr ',' ' ' | grep -o 'file/' | wc -l) resource packs applied"
-	rm -f "$run"/mods/entity_model_features-*.jar "$run"/mods/entity_texture_features-*.jar
+	echo "$mode mode: $(grep -a 'Reloading ResourceManager' "$log" | head -1 | tr ',' ' ' | grep -o 'file/' | wc -l) resource packs applied"
+	rm -f "$run"/mods/entity_model_features-*.jar "$run"/mods/entity_texture_features-*.jar "$run"/mods/skinlayers3d-*.jar "$run"/mods/sodium-*.jar
 	sed -n 's/^pack //p' <<<"$emf_files" | while read -r pack; do rm -f "$run/resourcepacks/$pack"; done
 	mv "$run/options.txt.before-emf" "$run/options.txt"
 else

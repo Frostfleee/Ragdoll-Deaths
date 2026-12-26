@@ -13,7 +13,7 @@ Every living mob in Minecraft 26.3, grouped by the animation code it uses. Check
 
 **Automatic screenshots.** `./gradlew runClientGameTest -PvisualTests` opens a fresh flat test world by itself, stages a hit up close, a TNT blast, a fall off a ledge, a burning zombie falling 40 blocks and a body in a flowing channel, then closes. Screenshots land in `build/run/clientGameTest/screenshots`. It's a quick first look before the manual checks below.
 
-**Every loader and game version.** `./selftest-all.sh all` starts the game once per release jar group (Fabric, Quilt, NeoForge and Forge, 1.21 to 26.3) with `-Dragdolldeaths.selftest=true`. Each run creates a world, kills sixteen mobs (zombie, skeleton, creeper, spider, cow, shulker, slime, villager, enderman, piglin, horse, wolf, cat, pillager, vindicator, pig) on a stone stage in the sky, carries one more body 90 blocks from where its mob died, kills the player, respawns, takes three screenshots, and prints one line: `PASS` when every mob became a physics body with nothing inside a block, the bodies were drawn, the dead player's body was there and followed by the death camera, it outlasted the body lifetime (Player Body Until Respawn), it was gone after the respawn, and the far-carried body was still drawn. With `EMF=1` in front, it runs with Entity Model Features and resource packs made for it (Fresh Animations, AL's packs) installed, then takes them out again; the release check runs it on Fabric 26.2-26.3 and needs it to pass. `EDGES=1` adds the oldest version of the groups built against a newer one; `./selftest.sh <loader> <-P...>` runs a single one (see `selftest-all.sh` for the values). Quilt runs start the game on the Quilt loader itself (`-PquiltRun`).
+**Every loader and game version.** `./selftest-all.sh all` starts the game once per release jar group (Fabric, Quilt, NeoForge and Forge, 1.21 to 26.4.1) with `-Dragdolldeaths.selftest=true`. Each run creates a world, kills sixteen mobs (zombie, skeleton, creeper, spider, cow, shulker, slime, villager, enderman, piglin, horse, wolf, cat, pillager, vindicator, pig) on a stone stage in the sky, carries one more body 90 blocks from where its mob died, kills the player, respawns, takes three screenshots, and prints one line: `PASS` when every mob became a physics body with nothing inside a block, the bodies were drawn, the dead player's body was there and followed by the death camera, it outlasted the body lifetime (Player Body Until Respawn), it was gone after the respawn, and the far-carried body was still drawn. With `EMF=1` in front, it runs with Entity Model Features and resource packs made for it (Fresh Animations, AL's packs) installed, then takes them out again; the release check runs it on Fabric 26.2-26.3 and needs it to pass. `EDGES=1` adds the oldest version of the groups built against a newer one; `./selftest.sh <loader> <-P...>` runs a single one (see `selftest-all.sh` for the values). Quilt runs start the game on the Quilt loader itself (`-PquiltRun`).
 
 **Before calling a version finished:** `./release-check.sh` runs everything above, checks that nothing was left out, builds the release jars and checks them. It must end with `RELEASE CHECK PASSED`. `./release-check.sh --quick` is the fast version without the game.
 
@@ -352,6 +352,7 @@ The ragdolls moved into Frostfleee Library Modules, nested inside the Ragdoll De
 - [x] Holding a body, press F5 for third person (both views) and turn quickly: the outline stays on the body all the time it is held, also when the body lags behind the turn
 - [x] Holding a body, press the right mouse button: the body is let go and shoved; your arm swings in first and third person, and a second player on a server (any server, the mod is only needed on your side) sees your arm swing
 - [x] Body Interactions Guide off: no key caps, the outline still shows and holding still works
+- [ ] Body Interactions Outline off: no outline on the body looked at or held, the key caps still show and holding still works; the self-test checks the held body
 - [x] An old `config/ragdolldeaths.json` from 1.2.1 with `"handleBodies": false`: Body Interactions comes up off, and the file is saved with `"bodyInteractions": false`
 - [x] Hold the left mouse button on a body and walk: it hangs in front of you and follows; let go and it drops. Nothing is mined or hit while you hold it
 - [x] Hold a body by its torso, then by a hand and by a foot, and turn on the spot: held by the torso it swings round with you; by a limb it comes along, trailing behind the limb as a body dragged by an arm or a leg does
@@ -373,6 +374,79 @@ With Ragdoll Stuff, the bodies its server runs follow only Ragdoll Deaths' setti
 - [x] Dedicated server with both mods: `config/ragdolldeaths.json` appears on its first start; `bodyLifetimeTicks` 40 and a restart: corpses go after two seconds
 - [x] Ragdoll Stuff 1.0.0 with Ragdoll Deaths 1.2.2-beta: the game refuses to start and asks for Ragdoll Deaths 1.2.2
 - [x] Knees and Elbows on, Physics Quality Low (two substeps, as when the game is busy): ten zombies dropped from 4 blocks; none comes to rest with a knee or an elbow bent far past its stop or the wrong way
+
+## 24. New in 1.2.4
+
+- [ ] Controls lists "Turn Ragdoll Deaths On/Off" under Ragdoll Deaths, without a key. Bind one: each press shows "Ragdoll Deaths: OFF" or "ON" above the hotbar, mobs die the game's own way while it is off, and the state is kept after a restart
+- [ ] The small button beside a switch: a white plus without a key. Click it: it goes down a pixel, green, with three dots lighting up in turn; press K and it shows K. Click it and press Escape: the plus again. A long name (Left Shift) makes the button wider. A mouse button can be picked too
+- [ ] The Keybinds section lists every switch under its own section, with *Press a key* while it waits; a key picked there shows beside the switch, and in the game's Controls under Ragdoll Deaths, and the other way round, also after a restart
+- [ ] Pick P: the key is red with "Also used by:" and the game's Social Interactions key (Other Players on 26.4) under the name. The arrow puts one key back, *Reset Keybinds* all of them
+- [ ] In a world, the key of Blood shows "Blood: OFF" or "ON" above the hotbar and the settings screen shows the same; the key of Arrow Sync turns Arrows Nail Bodies to Walls off with it
+- [ ] Fight Through Bodies off: a click on a body in a fight holds it
+- [ ] At a mob grinder with Body Interactions on (GitHub issue 14): hit one mob after another with a sword, then an axe: no swing picks up a body, and a shield goes up with a body in front of you. Stop for about a second: the body looked at is outlined and can be held
+
+Ghasts and arrows (GitHub issues 16 and 17). The self-test kills a ghast above the build limit and needs it to have sunk a block or two 24 ticks later (`ghast sank slowly`), and shoots a husk standing more than half a block in front of a wall, with knees and elbows and blood on: it must be at the wall, its nailed part still, the arrow drawn in the wall and blood on it (`arrow nailed a body to a wall`); a pig must push the rest of it, a second one shot with Dismemberment on must leave only its nailed part up, and both must fall, and the blood go, when the wall is taken away (`nailed bodies can be pushed, cut and freed`); that arrow must be drawn where its flight met the body (`an arrow stays where it hit`). It does not look at them:
+
+- [ ] A ghast killed high over the Nether: it hangs a moment, sinks, sways and rocks from side to side, then drops; the same with Physics Bodies off
+- [ ] Skeletons and zombies shot with a bow drawn all the way while they stand against a wall: now and then one hangs from the wall by the part the arrow hit, and swings. Break the block, or take hold of the body: it falls
+- [ ] A mob shot dead in the open, or with a bow drawn only a little: it falls as before
+- [ ] Stuck Arrows on Living Mobs on: shoot a cow in the head, a leg and the body, from the front, side and above. Each arrow stays where it went in, pointing the way it flew, while the cow walks and on its body
+- [ ] Shoot a player (or yourself, seen with F5): the same
+- [ ] With Iris and a shader pack on: the arrows sit in the same places
+
+Mods that make client worlds of their own (GitHub issue 18): on NeoForge 1.21.1 with Sable and Cyclops Core, join a server: the game gets in, and bodies stay when Sable's contraptions are about.
+
+3D Skin Layers and Sodium (GitHub issue 13). `LAYERS=1 SODIUM=1 ./selftest-all.sh fabric 26.2-26.3` (and `1.21-1.21.1`, where 3D Skin Layers draws another way) runs the self-test with both mods and skins that have a full second layer, and fails unless the raised pixels follow the dead player's knees and elbows (`3D skin layers bend`). It does not look at the pictures; with `RAGDOLL_LOOK=1` the same command takes seven of them, close by the player's own body:
+
+- [ ] With 3D Skin Layers and Sodium, Knees and Elbows on, your own skin: die a few times. The raised layer bends with each arm and leg, with no bare or doubled pieces at the knees and elbows
+- [ ] The same with Iris and a shader pack on
+- [ ] Knees and Elbows off: the body looks as it does alive
+- [ ] With Sodium and Blood on: a villager, a skeleton, a pillager and a cow hit a few times and killed keep their own skin, with the blood where they were hit; the same for one that died in lava
+
+Minecraft 1.20 to 1.20.6. `jartest/jartest.sh` of Frostfleee Library Modules installs a loader as a player does, puts only the finished jars in its `mods` folder and runs the self-test on each game version. It does not look at the pictures, and it does not use other mods:
+
+- [ ] 1.20.1 on Forge and on Fabric, in a modpack you play: kill a zombie, a cow and a villager. Bodies fall, look right and bleed with Blood on
+- [ ] The settings screen on 1.20.1 and 1.20.4: names and tooltips fit, and changes are kept after a restart
+
+Ragdoll Settings with both mods installed (Ragdoll Stuff's self-test opens it with Ragdoll Deaths and alone, counts its sections and clicks both choices of a mob):
+
+- [ ] It opens from either mod's *Config*, titled *Ragdoll Settings*, with 14 sections under Basics, Bodies, Living, Looks, World and Controls
+- [ ] Body Interactions, its Guide and Fight Through Bodies are there once; after *Done*, `ragdolldeaths.json` and `ragdollstuff.json` both have the new value
+- [ ] Each mob in Vanilla Options has a Death choice and an Alive choice; each is kept after a restart, in `excludedEntities` and `disabledMobs`
+- [ ] *Reset to Defaults* then *Done* resets both files
+- [ ] With only one of the mods, the same screen has that mod's sections alone: 12 for Ragdoll Deaths, 4 for Ragdoll Stuff
+- [ ] In a small window the sections down the side scroll with the wheel and with their own scrollbar, and keep their size
+
+The settings screen. The self-test opens it and needs it in its own look, not the game's plain list (`settings screen opens in its own look and answers clicks`); it clicks a section and a switch and presses keys; `RAGDOLL_SETTINGS_PICTURE=n` saves a screenshot of its nth section in `run/screenshots` (3 is Vanilla Options). A section that comes up empty fails the check.
+
+- [ ] *Mods → Ragdoll Deaths → Configure* on 1.20.1, 1.21.1, 1.21.8, 1.21.11 and 26.x: sections down the side with their icons, under Basics, Bodies, Looks and World, the General section open, each setting's text under its name, nothing cut off or overlapping
+- [ ] Click each section: the grey row glides to it. Scroll *Vanilla Options* with the wheel, the list glides without steps and the mobs stay in their cards; drag the bar, the list follows at once
+- [ ] Hover sections, settings, choices, cards and buttons: each lights up and goes out in 0.15 s
+- [ ] Type `blood` in the search box: Blood and the other matches show under their section names; a word that matches nothing says so; clear it to get the sections back
+- [ ] Flip a switch, drag a slider, pick a choice: each changes at once, its name turns italic with an arrow after it; the arrow puts it back. Under a mob in Vanilla Options the name slides to the left as its arrow comes, the two in the middle together, and back again; *Reset General* puts the whole section back
+- [ ] *Vanilla Options*: every mob has a card, the same size in its box and centred, with all its parts, playing its idle animation and looking at the mouse as your player does in the inventory; mods' mobs come after Minecraft's under their mod's name; pick *Vanilla* for a zombie, *Done*, and it dies the vanilla way
+- [ ] *Vanilla Options* from the main menu, with no world open: the cards show the living mobs, which look at the mouse; then join a world and open it again
+- [ ] Search `zom`: the matching mobs show as cards
+- [ ] From the title screen, before joining any world: open the settings through Mod Menu, look through the tabs and search `zom`; each mob found is shown alive. The self-test makes every mob of the game there
+- [ ] On 1.20.6, in a world made with the 1.21 experiment on, the grid also has the Breeze and the Bogged; in a normal
+  world and from the title screen it has neither.
+- [ ] Switches, choices, sliders and the section highlight glide from one place to the next
+- [ ] Shoot a zombie half a block in front of a wall, against it: it slides to the wall, smoothly and not at once, and looks pinned there; the arrow and the part it is in stay still
+- [ ] Walk into the body hanging there with *Push Dead Bodies* on: the rest of it swings away, the nailed part stays
+- [ ] The same with *Knees and Elbows*, *Dismemberment* and *Blood* on, one by one and together
+- [ ] Blood on: drops hit a wall next to a mob and leave stains on it; break the block and its stains go at once
+- [ ] Blood on: kill mobs at the edge of a block, next to a higher one, on stairs, slabs, soul sand and thin snow. The pool folds down and up the sides, nothing hangs in the air or goes under a block. Break or place a block beside a pool: it takes the new shape. The self-test checks one stain at an edge, and `StainWrapTest` many among random blocks
+- [ ] In the search box and in every other text box of the settings: Left and Right, with Ctrl by words, with Shift selecting; Home, End, Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V, Delete, Ctrl+Backspace; drag the mouse over the text; two quick clicks select a word
+- [ ] The mouse in the settings, on 1.20.1, 1.21.1 and 26.x: a hand over buttons, sections, switches, choices and the arrow beside a changed name; arrows left and right over a slider and up and down over both scrollbars, and for as long as one is held; a beam over text boxes; the arrow is back once the settings are closed
+- [ ] Pick another choice, in a row such as Low / Medium / High and under a mob: the new one goes down a pixel and turns green while the one before comes up and turns grey, both smoothly
+- [ ] Walk, and in Creative fly, into a body nailed high up with its feet off the ground: what hangs swings away from you, with Ragdoll Deaths alone and with Ragdoll Stuff too
+- [ ] Settings on 26.3 and newer: click the search box and type; the list follows what you type
+- [ ] *Arrow Sync* off: *Arrows Nail Bodies to Walls* slides to off by itself; turn that one on, and *Arrow Sync* slides back on too
+- [ ] Keyboard only: Tab and the arrows move between settings, Enter or Space flips a switch, Left and Right change sliders and choices
+- [ ] *Done* saves: reopen the screen and restart the game, the changes are there
+- [ ] GUI scale 1 to 4 and a small window: it fits, and on a small one the side column gets narrower
+- [ ] Switch the game to a few of the 25 languages (Russian, Japanese, German): nothing runs out of its box
+- [ ] With Sodium (Embeddium on Forge) and Iris (Oculus on Forge) on 1.20.1: bodies are drawn, with their shadow
 
 ## 23. New in 1.2.3
 

@@ -33,3 +33,11 @@ mandatory = true
 versionRange = "[${libraryVersion},)"
 ordering = "AFTER"
 side = "CLIENT"
+
+# Ragdoll Stuff is optional; an older one than 1.0.2 cannot use the copy of the library this mod carries.
+[[dependencies.ragdolldeaths]]
+modId = "ragdollstuff"
+mandatory = false
+versionRange = "[1.0.2,)"
+ordering = "NONE"
+side = "BOTH"

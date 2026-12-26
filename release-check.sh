@@ -7,7 +7,7 @@
 # is listed at the end and in release-check-report.txt. It never retries a failed test: find the cause, fix it and run
 # this again.
 #
-# Usage: ./release-check.sh          everything (over an hour)
+# Usage: ./release-check.sh          everything (several hours)
 #        ./release-check.sh --quick  only the checks without the game, and the unit tests (a minute or two)
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -26,6 +26,7 @@ python() {
 }
 
 quick=${1:-}
+version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
 report=release-check-report.txt
 work=$(mktemp -d)
 started=$(date +%s)
@@ -38,7 +39,7 @@ fail() { failed+=("$1"); say "FAILED: $1"; }
 
 # The builds compile against Frostfleee Library Modules: the unit tests use its Fabric jar for 26.2-26.3 (build the library first).
 LIBRARY_VERSION=$(grep '^library_version=' gradle.properties | cut -d= -f2)
-TEST_LIBRARY="$(cygpath -u "$LOCALAPPDATA")/frostfleeelib-build/library-jars/Fabric/$LIBRARY_VERSION/Frostfleee Library Modules v$LIBRARY_VERSION - Fabric 26.2-26.3.jar"
+TEST_LIBRARY="$(cygpath -u "$LOCALAPPDATA")/frostfleeelib-build/group-jars/Fabric/$LIBRARY_VERSION/Frostfleee Library Modules v$LIBRARY_VERSION - Fabric 26.2-26.3.jar"
 
 unit_tests() {
 	./gradlew --stop > /dev/null 2>&1
@@ -86,6 +87,15 @@ if [ "$quick" != "--quick" ]; then
 	cut -c1-400 "$work/emf.txt" | tee -a "$report"
 	grep -q "^fabric 26.2-26.3: RESULT PASS" "$work/emf.txt" || fail "the self-test with Fresh Animations (above)"
 
+	# 3D Skin Layers with Sodium, Knees and Elbows on (GitHub issue 13: the raised skin layer stayed straight around bent
+	# arms and legs; with Sodium they had the skin of the head, and bloody mobs scrambled skins). 3D Skin Layers draws another way before 1.21.2.
+	step "In-game self-test with 3D Skin Layers and Sodium, Fabric 26.2-26.3 and 1.21-1.21.1"
+	for group in 26.2-26.3 1.21-1.21.1; do
+		LAYERS=1 SODIUM=1 SKIP=edge ./selftest-all.sh fabric $group 2>&1 | sed -E 's/mobs without a body \[\], problems \[\], //' > "$work/layers.txt"
+		cut -c1-400 "$work/layers.txt" | tee -a "$report"
+		grep "^fabric $group: RESULT PASS" "$work/layers.txt" | grep -q "3D skin layers bend" || fail "the self-test with 3D Skin Layers and Sodium on $group (above)"
+	done
+
 	# VulkanMod (Fabric only, 26.1.x the newest it has) with Fresh Animations, on the second monitor (VulkanMod may not
 	# draw a hidden window): the screen during the flicker watch holds steady (GitHub
 	# issue 7: bodies flickered). Its frames come from the desktop: the game's own screenshots miss VulkanMod's picture.
@@ -105,6 +115,12 @@ if [ "$quick" != "--quick" ]; then
 			# A jar for several game versions is built on the newest: its JOML calls must exist on the oldest too.
 			python -I joml-check.py "$(cygpath -w "$builds")" "$(grep '^mod_version=' gradle.properties | cut -d= -f2)" 2>&1 | tee -a "$report"
 			[ "${PIPESTATUS[0]}" = 0 ] || fail "the JOML calls of the release jars (above)"
+			# The finished jars, in the mods folder of each game as a player has them: the runs above start from the source.
+			step "The finished jars, on every game of jartest/games.txt"
+			"../Frostfleee Library Modules/jartest/play-all.sh" all "$builds/{loader}/$version/Ragdoll Deaths v$version - {loader} {line}.jar" > "$work/played.txt" 2>&1
+			cut -c1-160 "$work/played.txt" | tee -a "$report"
+			python -I release-check.py played all "$work/played.txt" 2>&1 | tee -a "$report"
+			[ "${PIPESTATUS[0]}" = 0 ] || fail "the finished jars in the game (above)"
 		else
 			tail -30 "$work/build.log" | cut -c1-240 | tee -a "$report"
 			fail "building the release jars"
@@ -115,7 +131,6 @@ if [ "$quick" != "--quick" ]; then
 	fi
 fi
 
-version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
 step "Still to check by hand (TESTING.md, New in $version)"
 awk -v v="New in $version" 'index($0, "## ") == 1 { on = index($0, v) > 0 } on && /^- \[ \]/' TESTING.md | tee -a "$report"
 

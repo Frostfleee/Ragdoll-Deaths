@@ -1,7 +1,9 @@
 package com.frostfleee.ragdolldeaths.neoforge;
 
 import com.frostfleee.lib.client.RagdollClient;
-import com.frostfleee.ragdolldeaths.client.config.RagdollConfigScreen;
+import com.frostfleee.lib.client.ToggleKey;
+import com.frostfleee.lib.client.RagdollSettings;
+import com.frostfleee.ragdolldeaths.client.config.DeathsSettings;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -15,7 +17,8 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 @Mod(value = "ragdolldeaths", dist = Dist.CLIENT)
 public final class NeoForgeClient {
 	public NeoForgeClient(ModContainer container) {
-		RagdollClient.enableDeathRagdolls(FMLPaths.CONFIGDIR.get(), RagdollConfigScreen::new);
-		container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new RagdollConfigScreen(parent));
+		RagdollClient.enableDeathRagdolls(FMLPaths.CONFIGDIR.get(), DeathsSettings.register());
+		ToggleKey.add("ragdolldeaths");
+		container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new RagdollSettings(parent));
 	}
 }
